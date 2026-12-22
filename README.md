@@ -11,6 +11,45 @@ Gunsaw Mobile is an unofficial mobile port of Gunsaw, originally developed by Or
 
 This project is independently developed by DoubDu (HGSoft) and aims to bring the original Gunsaw experience to mobile devices through mobile-specific controls, compatibility improvements, graphical enhancements, and performance optimizations.
 
+## About This Repository
+
+This repository publishes the **port-specific source code** of Gunsaw Mobile, so the mobile
+changes can be read, reused and audited, together with the full source of the modified
+multiplayer plugin that ships in the APK.
+
+What is here:
+
+| Path | What it is |
+|---|---|
+| `Assets/GunsawMobile/` | Mobile port code: touch controls, HGHaptics V2, localization, mod loader, HG Plaza, editor/build tools |
+| `Assets/Plugins/Android/HGAndroidHelper.java` | Android helper (photo / file picker, refresh rate) |
+| `Assets/Editor/HGGunsawMobileProjectSigning.cs` | Build signing helper |
+| `MultiplayerPort/GunsawMultiplayer/` | Modified Gunsaw Multiplayer Mod (Pan4ur), complete corresponding source |
+| `MultiplayerPort/Shims/`, `MultiplayerPort/Weaver/` | BepInEx/Harmony shims and the build-time patch weaver used on Android |
+
+What is **not** here: the original Gunsaw game code (decompiled scripts), its sprites, sounds,
+scenes and other assets, the Unity project settings, third-party binaries (BepInEx, HarmonyX,
+Mono.Cecil, MonoMod, LiteNetLib) and the community translation packs bundled in the APK.
+
+In the HGSoft-owned code (`Assets/`, `MultiplayerPort/Shims`, `MultiplayerPort/Weaver`) comments
+and `Debug.Log` calls were removed for publication. `MultiplayerPort/GunsawMultiplayer/` is published
+exactly as built, as the GPL requires.
+
+## Building
+
+**This repository cannot be built on its own.** The port code depends on the original game's
+code and assets, which are not included and are not licensed for redistribution. It is published
+for reference and reuse, not as a buildable project. Use the APKs on the Releases page to play.
+
+## Licenses by Component
+
+| Component | License |
+|---|---|
+| HGSoft port code (paths listed in [LICENSE](LICENSE)) | HGSoft Code Reuse License (HCRL) v1.0 |
+| `MultiplayerPort/GunsawMultiplayer/` (incl. HGSoft changes) and `Assets/Resources/GunsawMPKR.json` | GNU GPL v3.0, see [its LICENSE](MultiplayerPort/GunsawMultiplayer/LICENSE) and [HG_MODIFICATIONS.md](MultiplayerPort/GunsawMultiplayer/HG_MODIFICATIONS.md) |
+| `Assets/GunsawMobile/Resources/GunsawKR.json` | Korean translations: HCRL v1.0; English source text: original rights holders |
+| Original Gunsaw game, code and assets | Not included; all rights remain with Orsoniks / the rights holders |
+
 ## Download
 
 Download the latest version from the [Releases](../../releases) page.
