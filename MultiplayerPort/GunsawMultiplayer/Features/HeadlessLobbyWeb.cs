@@ -28,7 +28,7 @@ internal sealed class HeadlessLobbyWeb : IDisposable
     {
         try
         {
-            if (port is < 1 or > 65535)
+            if (port is < 1 or > 65535) 
                 throw new ArgumentException("--web-port must be between 1 and 65535.");
             authority = "127.0.0.1:" + port;
             listener.Prefixes.Add("http://" + authority + "/");
@@ -620,15 +620,15 @@ internal sealed class HeadlessWebAction
     {
         if (MiniJson.Deserialize(json, 4) is not Dictionary<string, object> data || !data.TryGetValue("action", out var action) || action is not string name)
             throw new ArgumentException("Missing action.");
-
+        
         var request = new HeadlessWebAction { action = name };
-
+        
         if (data.TryGetValue("value", out var value))
             request.value = value as string ?? throw new ArgumentException("Invalid action value.");
-
+        
         if (data.TryGetValue("player", out var player))
             request.player = player is long id and >= 0 and <= ushort.MaxValue ? (int)id : throw new ArgumentException("Invalid player.");
-
+        
         if (data.TryGetValue("settings", out var settings))
         {
             if (settings is not List<object> entries) throw new ArgumentException("Invalid settings.");

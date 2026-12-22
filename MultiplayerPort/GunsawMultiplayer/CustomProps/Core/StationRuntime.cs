@@ -79,7 +79,7 @@ internal abstract class StationRuntime : MonoBehaviour
             var squared = ((Vector2)(body.transform.position - station.transform.position)).sqrMagnitude;
             if (!(squared < distance && squared < station.RadiusSquared) || !station.CanOffer(body, MultiplayerSession.LocalPeerId))
                 continue;
-
+            
             nearest = station;
             distance = squared;
         }
@@ -88,9 +88,9 @@ internal abstract class StationRuntime : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (Nearby() != this || !HGInput.GetKeyDown(PlayerScript.player.keys["Use"]) || Time.unscaledTime - requestedAt < 0.5f)
+        if (Nearby() != this || !HGInput.GetKeyDown(PlayerScript.player.keys["Use"]) || Time.unscaledTime - requestedAt < 0.5f) 
             return;
-
+        
         requestedAt = Time.unscaledTime;
         var epoch = EpochScoped ? (int?)MultiplayerSession.CurrentSceneEpoch : null;
         if (MultiplayerSession.IsConnected && !MultiplayerSession.IsHost)
@@ -105,9 +105,9 @@ internal abstract class StationRuntime : MonoBehaviour
         if (useIcon == null)
         {
             var source = PlayerScript.player == null ? null : PlayerScript.player.buttonKeyIcon;
-            if (!nearby || source == null)
+            if (!nearby || source == null) 
                 return;
-
+            
             useIcon = Instantiate(source, transform);
             useIcon.gameObject.name = "Use Icon";
             useIcon.gameObject.SetActive(true);
@@ -125,7 +125,7 @@ internal abstract class StationRuntime : MonoBehaviour
         if (!LogicTickService.CanSimulate || !stations.TryGetValue(stationId, out var station) || station == null
             || !station.isActiveAndEnabled || !station.MatchesEpoch(epoch) || !station.AvailableFor(peerId))
             return;
-
+        
         var body = BodyFor(peerId);
         if (body == null || !body.isAlive || !body.IsConsc()) return;
         var distance = (station.PositionOf(body, peerId) - (Vector2)station.transform.position).sqrMagnitude;
@@ -133,7 +133,7 @@ internal abstract class StationRuntime : MonoBehaviour
 
         var packet = station.UsedPacket(peerId, station.useCount + 1, station.cooldown, true);
         ApplyUsed(packet);
-        if (MultiplayerSession.IsConnected)
+        if (MultiplayerSession.IsConnected) 
             MultiplayerSession.Send(packet);
     }
 
@@ -145,13 +145,13 @@ internal abstract class StationRuntime : MonoBehaviour
             return;
 
         station.useCount = packet.PreviousAmmo;
-
+       
         var peerId = (ushort)packet.WeaponSlot;
         var local = peerId == MultiplayerSession.LocalPeerId;
         if (station.oneTimeUse && (packet.Manual || peerId != 0) && (local || MultiplayerSession.IsHosting) &&
             TryGetUserSession(peerId, out var session))
             station.usedPlayers[peerId] = session;
-
+       
         station.readyAt = Time.unscaledTime + packet.Damage;
 
         if (packet.Manual)

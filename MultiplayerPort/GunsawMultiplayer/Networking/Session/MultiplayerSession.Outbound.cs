@@ -7,7 +7,7 @@ internal static partial class MultiplayerSession
         var accepted = TrySendPacket(packet, targetId, priority, targetSession);
         if (!accepted && packet.Settings.Reliable)
             SetStatus("Reliable send window and backlog are full; packet was not accepted.");
-
+        
         return accepted;
     }
 
@@ -94,7 +94,7 @@ internal static partial class MultiplayerSession
                 return true;
             }
         }
-
+        
         if (!sendQueue.TryEnqueue(outbound))
         {
             if (outbound.Reliable)

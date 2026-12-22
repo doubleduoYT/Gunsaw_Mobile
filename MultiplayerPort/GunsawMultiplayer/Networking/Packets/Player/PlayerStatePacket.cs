@@ -99,7 +99,7 @@ internal readonly struct PlayerStatePacket : IGamePacket
     }
 
     public PacketType Type => PacketType.PlayerState;
-
+    
     public DeliverySettings Settings => new(false, true, true);
 
     public void Write(ref PacketWriter writer)

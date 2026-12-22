@@ -24,10 +24,10 @@ internal sealed class ChatCommandSystem
     {
         if (string.IsNullOrEmpty(command) || command.Length < 2 || command[0] != '/' || command.Any(char.IsWhiteSpace))
             throw new ArgumentException("A slash command without whitespace is required.", nameof(command));
-
+        
         if (handler == null)
             throw new ArgumentNullException(nameof(handler));
-
+        
         commands.Add(command, message =>
         {
             GunsawMultiplayer.MultiplayerApi.Invoke(command, () => handler(message.Substring(command.Length).Trim()));
@@ -216,7 +216,7 @@ internal sealed class ChatCommandSystem
         var target = targetPeerId == MultiplayerSession.LocalPeerId
             ? PlayerScript.player?.bodyScript
             : NetworkAvatarManager.RemoteBodyForPeer(targetPeerId);
-
+        
         var local = PlayerScript.player?.bodyScript;
         if (target == null || !target.isAlive || local == null)
         {
@@ -324,11 +324,11 @@ internal sealed class ChatCommandSystem
     {
         if (includeLocalPlayer && string.Equals(MultiplayerSession.LocalPlayerName, playerName, StringComparison.OrdinalIgnoreCase))
             return MultiplayerSession.LocalPeerId;
-
+        
         foreach (var peerId in MultiplayerSession.PeerIds())
             if (string.Equals(MultiplayerSession.PlayerName(peerId), playerName, StringComparison.OrdinalIgnoreCase))
                 return peerId;
-
+        
         return 0;
     }
 
@@ -345,7 +345,7 @@ internal sealed class ChatCommandSystem
     private static void PlayTeleportEffect(Vector3 position)
     {
         ScreenFXManager.main?.Teleported();
-
+        
         var sound = Resources.Load<AudioClip>("Sounds/Teleport");
         if (sound != null)
             Sound.Play(sound, position, false, false);

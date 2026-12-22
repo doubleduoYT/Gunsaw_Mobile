@@ -381,6 +381,7 @@ internal sealed partial class AdvancedLogicRuntime
                     Invalidate(node, $"Conflicting Function ID {node.FunctionId}.");
                 }
                 else functions.Add(node.FunctionId, node);
+
             }
             for (var index = 0; index < node.Parameters.Length; index++)
             {

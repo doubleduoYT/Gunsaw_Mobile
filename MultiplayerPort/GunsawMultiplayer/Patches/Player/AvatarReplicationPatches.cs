@@ -3,6 +3,7 @@ using UnityEngine;
 
 internal sealed class NetworkReplica : MonoBehaviour;
 
+// ts wouldn't exist if it weren't for G4A and Albino
 [HarmonyPatch(typeof(MainMenuManager), "Start")]
 internal static class CharacterSelectionMenuRestorePatch
 {
@@ -10,9 +11,9 @@ internal static class CharacterSelectionMenuRestorePatch
     {
         var s = LocalPlayerReplication.selectedCharacterPrefab;
         var i = __instance.characters.FindIndex(c => c != null && c.prefabPath == s);
-        if (i >= 0)
+        if (i >= 0) 
             PlayerPrefs.SetInt("charIndex", i);
-
+        
         __state = i < 0 ? s : "";
     }
 

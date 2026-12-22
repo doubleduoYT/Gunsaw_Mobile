@@ -5,12 +5,13 @@ using UnityEngine.SceneManagement;
 public class WorldReplication : MonoBehaviour
 {
     internal static WorldReplication Instance;
-
+    
+    // Ill just leave it like this for now (It's becoming painful to drive the karts)
     private const float SnapshotInterval = 1f / 50f;
 
     private const float FullSnapshotInterval = 3f;
     internal const float ClientAuthorityGrace = 0.35f;
-
+    
     internal readonly Dictionary<Rigidbody2D, DroppedWeapon> droppedWeapons = new ();
     internal readonly Dictionary<Rigidbody2D, BodyLayout> bodyLayouts = new();
     internal readonly Dictionary<string, float> pendingDestroyedWeaponPickups = new();
@@ -119,7 +120,7 @@ public class WorldReplication : MonoBehaviour
     internal int SentStatesPerSecond => sentStatesPerSecond;
     internal int ReceivedPacketsPerSecond => receivedPacketsPerSecond;
     internal int ReceivedStatesPerSecond => receivedStatesPerSecond;
-
+    
     internal readonly WorldDoorReplication doors = new();
     internal WorldBodyReplication bodies;
     private WorldEnvironmentReplication enviroment;
@@ -145,7 +146,7 @@ public class WorldReplication : MonoBehaviour
     {
         var pos = new Vector2(packet.PositionX, packet.PositionY);
         if (float.IsNaN(pos.x) || float.IsInfinity(pos.x) || float.IsNaN(pos.y) || float.IsInfinity(pos.y)
-            || float.IsNaN(packet.Range) || float.IsInfinity(packet.Range) || float.IsNaN(packet.Force)
+            || float.IsNaN(packet.Range) || float.IsInfinity(packet.Range) || float.IsNaN(packet.Force) 
             || float.IsInfinity(packet.Force) || packet.Range <= 0f || packet.Force <= 0f)
             return;
 
@@ -163,7 +164,7 @@ public class WorldReplication : MonoBehaviour
 
         foreach (var collider in Physics2D.OverlapCircleAll(pos, packet.Range))
         {
-            if (collider == null || !collider.TryGetComponent<Rigidbody2D>(out var rigidbody) || !IsLocalPlayerRigidbody(rigidbody, localBody))
+            if (collider == null || !collider.TryGetComponent<Rigidbody2D>(out var rigidbody) || !IsLocalPlayerRigidbody(rigidbody, localBody)) 
                 continue;
 
             var blocked = false;
@@ -174,7 +175,7 @@ public class WorldReplication : MonoBehaviour
                 blocked = true;
                 break;
             }
-            if (blocked)
+            if (blocked) 
                 continue;
 
             var dir = (Vector2)collider.transform.position - pos;
@@ -185,7 +186,7 @@ public class WorldReplication : MonoBehaviour
 
         if (packet.PlaySound)
             Sound.Play(Resources.Load<AudioClip>("Sounds/ExplosionBad"), pos);
-
+        
         player.actTin += 15f - Vector2.Distance(localBody.transform.position, pos);
     }
 
@@ -371,8 +372,8 @@ public class WorldReplication : MonoBehaviour
             if (MultiplayerSession.IsConnected)
             {
                 if (MultiplayerSession.IsHost)
-                    UpdateHostWorld();
-                else
+                    UpdateHostWorld(); 
+                else 
                     UpdateClientWorld();
             }
         }
@@ -389,7 +390,7 @@ public class WorldReplication : MonoBehaviour
     private void UpdateHostWorld()
     {
         ApplyInput();
-
+                
         if (Time.unscaledTime >= nextSnapshot)
         {
             nextSnapshot = Time.unscaledTime + SnapshotInterval;
@@ -441,15 +442,15 @@ public class WorldReplication : MonoBehaviour
             var clientSendStarted = MultiplayerPerformance.StartPhase();
             clientFastSerializeState -= Time.fixedDeltaTime;
             nextSnapshot = Time.unscaledTime + SnapshotInterval;
-
+           
             var pushes = SerializePushes();
             if (pushes.States.Length != 0)
                 MultiplayerSession.Send(pushes, MultiplayerSession.HostPeerId);
-
+            
             var damagePacket = SerializeDamage();
             if (damagePacket.Entries.Length != 0)
                 MultiplayerSession.Send(damagePacket, MultiplayerSession.HostPeerId);
-
+            
             MultiplayerPerformance.AddPhase(MultiplayerPerformancePhase.WorldClientSend, clientSendStarted);
         }
     }
@@ -464,7 +465,7 @@ public class WorldReplication : MonoBehaviour
         while (MultiplayerSession.TryTakeWorldDamage(out damagePacket)) ApplyDamage(damagePacket);
         MultiplayerPerformance.AddPhase(MultiplayerPerformancePhase.WorldInput, inputStarted);
     }
-
+    
     internal static bool IsInteractivePropBodyUncached(Rigidbody2D body) =>
         body != null && (body.GetComponentInParent<CrateScript>() != null || body.GetComponentInParent<DroppedWeapon>() != null);
 
@@ -557,14 +558,14 @@ public class WorldReplication : MonoBehaviour
         foreach (var pair in clientControllers)
             if (pair.Key != null && IsGameplayOwned(pair.Key))
                 restore.Add(pair.Key);
-
+        
         foreach (var controller in restore)
         {
             controller.enabled = clientControllers[controller];
             clientControllers.Remove(controller);
         }
     }
-
+    
     private void RestoreClientWorld()
     {
         nextRuntimeId = 0;
@@ -698,7 +699,7 @@ public class WorldReplication : MonoBehaviour
                 lastSerializedBodyStates[pair.Key] = state;
                 lastChangedBodyAt[pair.Key] = now;
             }
-
+            
             var repeatVehicleState = state.IsVehiclePart && lastChangedBodyAt.TryGetValue(pair.Key, out var changedAt) && now - changedAt < 0.5f;
             if (fullSnapshot || stateChanged || repeatVehicleState)
             {
@@ -732,7 +733,7 @@ public class WorldReplication : MonoBehaviour
     private void SendFullEnvironment(ushort peerId)
     {
         if (!MultiplayerSession.TryGetPeerSession(peerId, out _, out var session)) return;
-
+        
         var packet = enviroment.CaptureEnvironment();
         lastCapturedEnvironment = packet;
         if (!MultiplayerSession.Send(packet, peerId, targetSession: session)) return;
@@ -1099,7 +1100,7 @@ public class WorldReplication : MonoBehaviour
               WorldBodyReplication.IsClientAuthorityJointBody(body))) return;
         QueueBodyState(body);
     }
-
+    
     internal void QueueButtonActivation(ButtonScript button)
     {
         if (!MultiplayerSession.IsConnected || MultiplayerSession.IsHost || button == null) return;
@@ -1186,7 +1187,7 @@ public class WorldReplication : MonoBehaviour
                 angularVelocity = state.AngularVelocity
             };
             Rigidbody2D body;
-
+            
             if (!bodies.bodies.TryGetValue(id, out body) || body == null)
                 continue;
             if (!body.gameObject.activeInHierarchy || LogicTickService.IsAdvancedJointBody(body)) continue;
@@ -1195,13 +1196,13 @@ public class WorldReplication : MonoBehaviour
                 continue;
 
             if (body.bodyType == RigidbodyType2D.Kinematic || !LoadDistanceSystem.IsSimulationEnabled(body)) continue;
-
+           
             if (bodies.propAuthorities.TryGetValue(id, out var authority) && authority.expiresAt >= Time.unscaledTime && authority.peerId != peerId && !PlayerCarrySystem.IsCarriedPeer(authority.peerId))
                 continue;
-
+            
             if ((body.position - predicted.position).sqrMagnitude > 9f)
                 continue;
-
+            
             bodies.propAuthorities[id] = new PropAuthority
             {
                 peerId = peerId,
@@ -1383,6 +1384,7 @@ public class WorldReplication : MonoBehaviour
         remoteBody.weapons[slot] = pickedWeapon;
         remoteBody.weaponAmmos[slot] = 0;
         remoteBody.ChangeWeapon(slot);
+
     }
 
     private void ApplyRemoteWorldInteraction(WorldInteractionPacket packet)
@@ -1414,7 +1416,7 @@ public class WorldReplication : MonoBehaviour
     {
         if (hit.collider != null) GunsawMultiplayerPlugin.World?.NotifyLocalLampBroken(hit.collider, hit.point);
     }
-
+    
     internal void NotifyLocalLampBroken(Collider2D collider, Vector2 point)
     {
         if (!MultiplayerSession.IsConnected || collider == null || !lampIds.TryGetValue(collider, out var id)) return;
@@ -1782,7 +1784,7 @@ public class WorldReplication : MonoBehaviour
         public VehicleBase Vehicle;
         public Joint2D VehicleJoint;
     }
-
+    
     internal sealed class LampState
     {
         internal GameObject Object;

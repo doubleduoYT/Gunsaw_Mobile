@@ -3,7 +3,7 @@ using UnityEngine;
 public partial class DroppedWeaponReplication
 {
     internal float nextDroppedWeaponIndicatorUpdate;
-
+    
     internal void RegisterDroppedWeapon(DroppedWeapon dropped)
     {
         var current = WorldReplication.Instance;
@@ -16,7 +16,7 @@ public partial class DroppedWeaponReplication
             current.droppedWeapons[body] = dropped;
         }
     }
-
+    
     internal bool QueueLocalWeaponDrop(BodyScript body)
     {
         var current = WorldReplication.Instance;
@@ -32,7 +32,7 @@ public partial class DroppedWeaponReplication
         MultiplayerSession.Send(new WorldInteractionPacket(InteractionType.WeaponDrop, 0UL, slot, NetworkWireId.FromString(body.weapons[slot].name), body.weaponAmmos[slot], false, body.transform.position.x, body.transform.position.y), 1);
         return true;
     }
-
+    
     internal void QueueWeaponInteraction(DroppedWeapon dropped, BodyScript body, InteractionType type)
     {
         if (type == InteractionType.WeaponPickup && LogicTickService.NeedsPickupControl) return;
@@ -58,7 +58,7 @@ public partial class DroppedWeaponReplication
             WorldReplication.Instance.pendingDestroyedWeaponPickups[id] = Time.unscaledTime + 1.5f;
         return true;
     }
-
+    
     internal Rigidbody2D CreateDroppedWeapon(string id, ulong weaponId, int ammo, Vector2 position, float rotation)
     {
         var prefab = Resources.Load<GameObject>("Spawnables/PickupWeapon");
@@ -100,7 +100,7 @@ public partial class DroppedWeaponReplication
         if (best == null) return null;
 
         var b = WorldReplication.Instance.bodies;
-
+        
         string previousId;
         if (b.ids.TryGetValue(best, out previousId))
             b.bodies.Remove(previousId);
@@ -113,7 +113,7 @@ public partial class DroppedWeaponReplication
         b.interactivePropBodies.Add(best);
         return best;
     }
-
+    
     internal void SynchronizeDroppedWeapon(DroppedWeapon dropped, ulong weaponId, int ammo)
     {
         if (dropped == null) return;
@@ -131,7 +131,7 @@ public partial class DroppedWeaponReplication
             dropped.ammoAmount = ammo;
             changed = true;
         }
-        if (!changed)
+        if (!changed) 
             return;
         SynchronizeDroppedWeaponAmmoIndicator(dropped);
         if (ammo <= 0 && weapon.magExtractedSprite != null)
@@ -219,7 +219,7 @@ public partial class DroppedWeaponReplication
         ammoSprite.transform.rotation = Quaternion.identity;
         ammoSprite.enabled = dropped.ammoAmount > 0 && Mathf.PingPong(Time.time, 0.3f) > 0.15f;
     }
-
+    
     internal void AnimateClientDroppedWeaponIndicators()
     {
         if (Time.unscaledTime < nextDroppedWeaponIndicatorUpdate) return;
@@ -236,7 +236,7 @@ public partial class DroppedWeaponReplication
             SynchronizeDroppedWeaponAmmoIndicator(dropped);
         }
     }
-
+    
     internal bool IsRuntimeDroppedWeapon(DroppedWeapon dropped)
     {
         if (dropped == null) return false;

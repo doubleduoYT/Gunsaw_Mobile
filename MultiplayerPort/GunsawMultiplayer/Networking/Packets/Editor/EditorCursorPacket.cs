@@ -20,7 +20,7 @@ internal readonly struct EditorCursorPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.EditorCursor;
-
+   
     public DeliverySettings Settings => new (false, false, false);
 
     public void Write(ref PacketWriter writer)

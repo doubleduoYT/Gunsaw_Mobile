@@ -187,7 +187,7 @@ internal static class ObserverSystem
             : new Vector3(replica.lastAuthoritativePosition.x, replica.lastAuthoritativePosition.y,
                 target.transform.position.z);
         var distanceSquared = Chase(player.observer, targetPosition);
-
+    
         var state = new ObserverStatePacket(player.observer.position.x, player.observer.position.y,
             player.observer.eulerAngles.z, true);
         lock (stateLock)
@@ -196,16 +196,17 @@ internal static class ObserverSystem
             hasState = true;
         }
         MultiplayerSession.Send(state);
-
+      
         if (!MultiplayerSession.IsHost || distanceSquared >= 1f) return;
-
+        
         if (target == PlayerScript.player.bodyScript && target.isAlive)
         {
+         
             NetworkAvatarManager.RecordEnvironmentalDeathCause(target, PlayerDeathCause.Observer);
             target.Death();
             return;
         }
-
+        
         if (replica != null) MultiplayerSession.Send(new ObserverKillPacket(), replica.remotePeerId);
     }
 

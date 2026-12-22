@@ -3,10 +3,10 @@ using System;
 internal readonly struct PacketHeader
 {
     internal const int Size = 5;
-    private const byte Magic0 = 0x47;
-    private const byte Magic1 = 0x4D;
-    private const byte Magic2 = 0x50;
-    private const byte Magic3 = 0x31;
+    private const byte Magic0 = 0x47; // G
+    private const byte Magic1 = 0x4D; // M
+    private const byte Magic2 = 0x50; // P
+    private const byte Magic3 = 0x31; // 1
     private const byte CompressedFlag = 0x80;
 
     internal PacketType Type { get; }
@@ -17,7 +17,7 @@ internal readonly struct PacketHeader
         Type = type;
         Compressed = compressed;
     }
-
+    
     internal static bool TryRead(byte[] data, int offset, out PacketHeader header)
     {
         if (data != null && offset >= 0 && offset <= data.Length - Size &&

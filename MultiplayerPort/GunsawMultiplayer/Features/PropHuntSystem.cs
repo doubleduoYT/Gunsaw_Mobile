@@ -52,22 +52,22 @@ internal static class PropHuntSystem
     {
         if (!Enabled)
         {
-            if (scene != int.MinValue)
+            if (scene != int.MinValue) 
                 Reset();
-
+            
             if (!MultiplayerSession.IsActive || !MultiplayerSession.PropHuntEnabled || SceneManager.GetActiveScene().name == "LevelSelect")
                 previousHunters.Clear();
-
+            
             return;
         }
         EnsureScene();
-
-        if (!catalogBuilt)
+        
+        if (!catalogBuilt) 
             BuildCatalog();
-
-        if (MultiplayerSession.IsHost)
+        
+        if (MultiplayerSession.IsHost) 
             TickHost();
-
+        
         var body = PlayerScript.player?.bodyScript;
         if (body != null && !HeadlessLobbyService.IsHeadlessServer)
         {
@@ -75,16 +75,16 @@ internal static class PropHuntSystem
             {
                 body.Death();
             }
-
+          
             EnforceLoadout(body);
-
+           
             if ((IsProp(body) || IsHunter(MultiplayerSession.LocalPeerId)) && !PlayerScript.player.TryGetComponent<PropHuntHud>(out _))
                 PlayerScript.player.gameObject.AddComponent<PropHuntHud>();
-
-            if (!body.TryGetComponent<PropHuntVitals>(out _))
+           
+            if (!body.TryGetComponent<PropHuntVitals>(out _)) 
                 body.gameObject.AddComponent<PropHuntVitals>();
         }
-
+        
         foreach (var pair in props)
         {
             var target = Body(pair.Key);
@@ -99,7 +99,7 @@ internal static class PropHuntSystem
             if (!HeadlessLobbyService.IsHeadlessServer && phase == PropHuntPhase.Hunting && alive.Contains(pair.Key) && Time.unscaledTime < locatorUntil)
                 disguise.RevealLocator(locatorUntil);
         }
-
+        
         if (LocatorVisible && body != null && body.isAlive && !MultiplayerHud.IsTyping && !Controls.IsTextInputSelected && !LogicTickService.HudCapturesInput &&
             !GameManager.main.paused && HGInput.GetKeyDown(KeyCode.J) && LocatorCooldown <= 0f)
         {
@@ -115,7 +115,7 @@ internal static class PropHuntSystem
                 ChangePending = true;
                 if (!Request(new PropHuntPacket(PropHuntAction.Change))) ChangePending = false;
             }
-
+            
             if (HGInput.GetMouseButtonDown(0))
             {
                 var target = StunTarget();
@@ -137,10 +137,10 @@ internal static class PropHuntSystem
             var players = peers.Where(id => Body(id) != null && Body(id).isAlive).ToList();
             if (!HeadlessLobbyService.IsHeadlessServer && PlayerScript.player?.bodyScript?.isAlive == true)
                 players.Add(MultiplayerSession.LocalPeerId);
-
+            
             if (templates.Count < 2 || players.Count < 2 || peers.Any(id => Body(id) == null || NetworkAvatarManager.ReplicaForBody(Body(id))?.receivedPlayerState != true || NetworkAvatarManager.ReplicaForBody(Body(id))?.receivedFirstSnapshot != true) || (!HeadlessLobbyService.IsHeadlessServer && PlayerScript.player?.bodyScript == null))
                 return;
-
+            
             var candidates = players.OrderBy(id => UnityEngine.Random.value).OrderBy(id => previousHunters.Contains(id)).ToArray();
             var selected = candidates.Take(Math.Min(MultiplayerSession.PropHuntHunters, players.Count - 1)).ToArray();
             round.Start([.. players], selected, Time.unscaledTime, MultiplayerSession.PropHuntTime);
@@ -151,7 +151,7 @@ internal static class PropHuntSystem
         foreach (var player in round.Alive.ToArray())
         {
             var body = Body(player);
-
+            
             var disconnected = player != MultiplayerSession.LocalPeerId && !peers.Contains(player);
             var confirmedDead = body != null && !body.isAlive && (player == MultiplayerSession.LocalPeerId ||
                 NetworkAvatarManager.ReplicaForBody(body)?.receivedPlayerState == true);
@@ -160,13 +160,13 @@ internal static class PropHuntSystem
                 round.Alive.Remove(player);
             }
         }
-
+        
         var previousPhase = round.Phase;
         round.Advance(Time.unscaledTime);
-
-        if (round.Phase != previousPhase)
+        
+        if (round.Phase != previousPhase) 
             broadcastAt = 0f;
-
+        
         if (!restarting && round.RestartDue(Time.unscaledTime))
         {
             var loader = SceneLoader.main;
@@ -179,12 +179,12 @@ internal static class PropHuntSystem
             restarting = loader.isLoading;
             return;
         }
-
-        if (Time.unscaledTime < broadcastAt)
+        
+        if (Time.unscaledTime < broadcastAt) 
             return;
-
+        
         broadcastAt = Time.unscaledTime + 0.5f;
-
+        
         var packet = new PropHuntPacket(PropHuntAction.State, round.Hunter, Mathf.Max(0f, round.Deadline - Time.unscaledTime), round.Phase, [.. round.Props], [.. round.Alive], sequence: ++sequence, hunters: round.Hunters.ToArray());
         AcceptState(packet);
         MultiplayerSession.Send(packet);
@@ -194,9 +194,9 @@ internal static class PropHuntSystem
     {
         if (!Enabled || packet.Epoch != MultiplayerSession.CurrentSceneEpoch || !Enum.IsDefined(typeof(PropHuntAction), packet.Action))
             return;
-
+        
         EnsureScene();
-
+        
         if (packet.Action == PropHuntAction.State)
         {
             if (!MultiplayerSession.IsHost && sender == MultiplayerSession.HostPeerId &&
@@ -210,10 +210,10 @@ internal static class PropHuntSystem
             if (sender == MultiplayerSession.HostPeerId && (packet.Player == MultiplayerSession.LocalPeerId || packet.Action == PropHuntAction.Shock || packet.Action == PropHuntAction.Located)) ApplyEffect(packet);
             return;
         }
-
+        
         if (!MultiplayerSession.IsHost || !round.Alive.Contains(sender))
             return;
-
+        
         var changed = false;
         switch (packet.Action)
         {
@@ -355,15 +355,15 @@ internal static class PropHuntSystem
         var body = levitator.refBody;
         if (body != PlayerScript.player?.bodyScript)
             return;
-
+            
         var target = levitator.currentlyLevitating;
-
+        
         if (!CanUseGravity(body) || !body.isAlive || target == null || target.GetComponent<PropHuntHitbox>() != null || target.GetComponentInParent<BodyScript>() != null)
         {
             gravityPenaltyTime = 0f;
             return;
         }
-
+        
         gravityPenaltyTime += Time.fixedDeltaTime;
         if (gravityPenaltyTime < MultiplayerSession.PropHuntTelekinesisInterval) return;
         var penalties = Mathf.FloorToInt(gravityPenaltyTime / MultiplayerSession.PropHuntTelekinesisInterval);
@@ -446,6 +446,7 @@ internal static class PropHuntSystem
             if (name.Length > 128 || templates.ContainsKey(name) || body.GetComponentsInChildren<SpriteRenderer>(true).All(r => r.sprite == null)) continue;
             templates.Add(name, PropHuntDisguise.CreateTemplate(body));
         }
+        // GunsawMultiplayerPlugin.LogInfo($"Prop Hunt: loaded {templates.Count} disguises.");
     }
 
     private static void DrawOverlay()
@@ -462,20 +463,20 @@ internal static class PropHuntSystem
             overlay.Show("You're hunter!\n" + Mathf.CeilToInt(Mathf.Max(0f, deadline - Time.unscaledTime)), 1f);
         else overlay.Hide();
     }
-
+    
     internal static ushort StunTarget()
     {
         var body = PlayerScript.player?.bodyScript;
         var camera = Camera.main;
-        if (!AbilitiesVisible || !IsProp(body) || !body.isAlive || StunCooldown > 0f || camera == null || MultiplayerHud.IsTyping || Controls.IsTextInputSelected || GameManager.main.paused)
+        if (!AbilitiesVisible || !IsProp(body) || !body.isAlive || StunCooldown > 0f || camera == null || MultiplayerHud.IsTyping || Controls.IsTextInputSelected || GameManager.main.paused) 
             return 0;
-
+        
         var point = camera.ScreenToWorldPoint(HGInput.mousePosition);
         return hunters.FirstOrDefault(id => alive.Contains(id) && Body(id) != null && Body(id).isAlive &&
                                             Vector2.Distance(body.transform.position, Body(id).transform.position) <= PlayerCarrySystem.Range &&
                                             PlayerCarrySystem.PointerOverBody(Body(id), point));
     }
-
+    
     private static void EnsureScene()
     {
         if (scene == SceneManager.GetActiveScene().handle && epoch == MultiplayerSession.CurrentSceneEpoch) return;
@@ -544,7 +545,7 @@ internal sealed class PropHuntVitals : MonoBehaviour
     {
         if (!PropHuntSystem.IsProtectedHunter(body))
             return false;
-
+            
         var vitals = body.GetComponent<PropHuntVitals>();
         body.health = vitals != null ? vitals.ceiling : NetworkAvatarManager.ReplicaForBody(body)?.lastRemoteHealth ?? body.maxHealth;
         return true;

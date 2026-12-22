@@ -17,7 +17,9 @@ internal static class KartPassengers
     internal static Vector2 SeatPosition(VehicleBase vehicle, BodyScript body)
     {
         if (vehicle == null || vehicle.seatPos == null) return Vector2.zero;
-
+        
+     //   var offset = IsPassenger(body) ? new Vector2(-1f, 2f) : HasPassengers(vehicle) ? new Vector2(1f, 2f) : Vector2.zero;
+     
         var offset = IsPassenger(body) ? new Vector2(-0.105f, -0.08f) : HasPassengers(vehicle) ? new Vector2(0.105f, 0.08f) : Vector2.zero;
         return vehicle.seatPos.position + vehicle.mainPart.transform.TransformVector(offset);
     }
@@ -227,3 +229,4 @@ internal static class KartPassengers
         colliderStates.Remove(body);
     }
 }
+

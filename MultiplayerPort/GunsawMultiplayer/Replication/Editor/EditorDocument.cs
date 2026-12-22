@@ -14,11 +14,11 @@ internal sealed class EditorDocument
     {
         if (edit.Session != Session || !CanEdit(peer) || edit.Environment != null && edit.BaseRevision != Revision)
             return false;
-
+        
         foreach (var change in edit.Changes)
         {
             var exists = Objects.TryGetValue(change.Id, out var current);
-            if (exists ? change.Version != current.Version : change.Version != 0 || change.Part == null)
+            if (exists ? change.Version != current.Version : change.Version != 0 || change.Part == null) 
                 return false;
         }
         return true;
@@ -28,15 +28,15 @@ internal sealed class EditorDocument
     {
         Revision = commit.Revision;
         AllowedEditors = commit.AllowedEditors;
-
-        if (commit.Environment != null)
+        
+        if (commit.Environment != null) 
             Environment = CopyEnvironment(commit.Environment);
-
+        
         foreach (var change in commit.Changes)
         {
-            if (change.Part == null)
+            if (change.Part == null) 
                 Objects.Remove(change.Id);
-            else
+            else 
                 Objects[change.Id] = CopyChange(change);
         }
     }
@@ -50,7 +50,7 @@ internal sealed class EditorDocument
         AllowedEditors = snapshot.AllowedEditors;
         Environment = CopyEnvironment(snapshot.Environment);
         Objects.Clear();
-        foreach (var change in snapshot.Changes)
+        foreach (var change in snapshot.Changes) 
             Objects.Add(change.Id, CopyChange(change));
     }
 
@@ -72,11 +72,11 @@ internal sealed class EditorDocument
         {
             Session = Session, Revision = Revision, AllowedEditors = AllowedEditors, Environment = CopyEnvironment(Environment)
         };
-
+       
         foreach (var change in edit.Changes)
             if (Objects.TryGetValue(change.Id, out var current))
                 basis.Objects.Add(change.Id, CopyChange(current));
-
+        
         return basis;
     }
 
@@ -85,14 +85,14 @@ internal sealed class EditorDocument
         var changes = new List<EditorObjectChange>();
         var conflicts = false;
         var pendingChanges = pending.HasValue ? pending.Value.Changes.ToDictionary(change => change.Id) : null;
-
+       
         foreach (var change in local.Changes)
         {
             Objects.TryGetValue(change.Id, out var original);
             var exists = target.Objects.TryGetValue(change.Id, out var current);
             var baseline = original.Part;
             var baselineScale = original.Scale;
-
+            
             if (pendingChanges != null && pendingChanges.TryGetValue(change.Id, out var sent))
             {
                 baselineScale = AcknowledgedValue(original.Scale, sent.Scale, current.Scale);
@@ -100,7 +100,7 @@ internal sealed class EditorDocument
                 else if (baseline != null && sent.Part != null && current.Part != null)
                     baseline = PendingBaseline(baseline, sent.Part, current.Part);
             }
-
+          
             var merged = MergePart(baseline, change.Part, current.Part, baselineScale, change.Scale, current.Scale, out var conflict);
             var scale = UnityEngine.Vector3.one;
             if (merged != null)
@@ -111,9 +111,9 @@ internal sealed class EditorDocument
             if (!Same(merged, current.Part) || merged != null && !scale.Equals(current.Scale))
                 changes.Add(new EditorObjectChange(change.Id, exists ? current.Version : 0, merged, scale));
         }
-
+      
         Level? environment = null;
-
+        
         if (local.Environment != null)
         {
             var sent = pending.HasValue ? pending.Value.Environment : null;
@@ -157,19 +157,19 @@ internal sealed class EditorDocument
         conflict = false;
         if (Same(local, current) && (local == null || localScale.Equals(currentScale)))
             return current;
-
+        
         if (Same(current, baseline) && (current == null || currentScale.Equals(baselineScale)))
             return local;
-
+        
         if (Same(local, baseline) && (local == null || localScale.Equals(baselineScale)))
             return current;
-
+        
         if (baseline == null || local == null || current == null)
         {
             conflict = true;
             return current;
         }
-
+        
         return new LevelPart(
             MergeValue(baseline.pos, local.pos, current.pos, ref conflict),
             MergeValue(baseline.rot, local.rot, current.rot, ref conflict),
@@ -186,12 +186,12 @@ internal sealed class EditorDocument
     private static T MergeValue<T>(T baseline, T local, T current, ref bool conflict)
     {
         var comparer = EqualityComparer<T>.Default;
-        if (comparer.Equals(local, baseline) || comparer.Equals(local, current))
+        if (comparer.Equals(local, baseline) || comparer.Equals(local, current)) 
             return current;
-
-        if (comparer.Equals(current, baseline))
+        
+        if (comparer.Equals(current, baseline)) 
             return local;
-
+        
         conflict = true;
         return current;
     }

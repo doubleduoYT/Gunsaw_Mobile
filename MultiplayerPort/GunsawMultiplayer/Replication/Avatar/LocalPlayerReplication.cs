@@ -1254,6 +1254,7 @@ internal sealed partial class LocalPlayerReplication : NetworkAvatarReplication
 
     private static bool IsRespawnPositionBlocked(Vector3 position, BodyScript oldBody)
     {
+        // test anti nugget
         foreach (var collider in Physics2D.OverlapPointAll(position + Vector3.up * 0.01f))
         {
             if (collider == null || collider.isTrigger) continue;
@@ -1280,9 +1281,10 @@ internal sealed partial class LocalPlayerReplication : NetworkAvatarReplication
                 continue;
 
             var manager = limb.passer.relevantDismember;
-            manager.currentDamage = 0f;
-            manager.damageFall += 4f;
-            manager.damageFall *= 1.8f;
+                                        // Expie
+            manager.currentDamage = 0f; // 0 0
+            manager.damageFall += 4f;   // 0 4
+            manager.damageFall *= 1.8f; // 33 59.4
         }
     }
 
@@ -1556,7 +1558,7 @@ internal sealed partial class LocalPlayerReplication : NetworkAvatarReplication
     }
 
     private void FixedUpdate() => ApplyIncomingGrab();
-
+    
     internal static void RestoreCharacterSelection()
     {
         if (!string.IsNullOrEmpty(selectedCharacterPrefab))

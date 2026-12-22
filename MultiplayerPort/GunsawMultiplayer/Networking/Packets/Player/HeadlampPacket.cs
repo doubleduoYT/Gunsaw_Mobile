@@ -15,7 +15,7 @@ internal readonly struct HeadlampPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.Headlamp;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

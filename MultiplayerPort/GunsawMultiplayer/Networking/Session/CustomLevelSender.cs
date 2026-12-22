@@ -11,9 +11,9 @@ internal sealed class CustomLevelSender
 
     internal bool TryEnqueue(byte[] data, int transferId, ushort[] targets)
     {
-        if (data.Length > MaxLevelBytes)
+        if (data.Length > MaxLevelBytes) 
             throw new InvalidDataException("Custom level is too large.");
-
+        
         lock (sync)
         {
             if (targets.Length == 0) return true;
@@ -70,20 +70,20 @@ internal sealed class CustomLevelSender
             {
                 var next = node.Next;
                 var transfer = node.Value;
-
+                
                 for (var i = 0; i < transfer.Targets.Length; i++)
                 {
                     if (transfer.Targets[i] != peerId || transfer.NextChunk[i] == transfer.ChunkCount) continue;
                     transfer.NextChunk[i] = transfer.ChunkCount;
                     transfer.RemainingTargets--;
                 }
-
+                
                 if (transfer.RemainingTargets == 0)
                 {
                     transfers.Remove(node);
                     Release(transfer.Data);
                 }
-
+                
                 node = next;
             }
         }

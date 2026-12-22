@@ -5,6 +5,12 @@ using MonoMod.Utils;
 
 namespace HGSoft.GunsawWeaver
 {
+    /// <summary>
+    /// A HarmonyX method patcher that never detours anything. Harmony calls
+    /// PrepareOriginal, runs HarmonyManipulator (prefixes, postfixes, finalizers,
+    /// transpilers) over the returned DMD's Cecil body, then calls DetourTo. We keep
+    /// the manipulated Cecil body so it can be written into the player assembly.
+    /// </summary>
     internal sealed class RecordingPatcher : MethodPatcher
     {
         public static readonly Dictionary<MethodBase, DynamicMethodDefinition> Bodies =
@@ -22,6 +28,7 @@ namespace HGSoft.GunsawWeaver
 
         public override MethodBase DetourTo(MethodBase replacement)
         {
+            // Called after HarmonyManipulator ran on current.Definition.
             Bodies[Original] = current;
             return replacement;
         }

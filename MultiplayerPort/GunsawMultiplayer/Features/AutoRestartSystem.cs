@@ -50,22 +50,22 @@ internal static class AutoRestartSystem
 
         if (aliveTeams.Count > 1) teamMatchStarted = true;
         var restart = alivePlayers == 0 || (TeamSystem.Enabled && teamMatchStarted && aliveTeams.Count <= 1);
-
+        
         if (!restart)
         {
             restartAt = -1f;
             return;
         }
-
+        
         if (restartAt < 0f)
         {
             restartAt = Time.unscaledTime + (MultiplayerSession.AllowRespawn ? MultiplayerSession.RespawnTimeSeconds : 0f) + 3f;
             return;
         }
-
+        
         if (Time.unscaledTime < restartAt)
             return;
-
+        
         restartAt = -1f;
         ScoreboardSystem.PreserveForNextScene();
         MultiplayerSession.MarkNextSceneReloadAutoRestart();

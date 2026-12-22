@@ -28,7 +28,7 @@ internal readonly struct WorldFirePacket : IGamePacket
     }
 
     public PacketType Type => PacketType.WorldFire;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

@@ -23,14 +23,14 @@ internal sealed class Emote
 
     public static Emote Parse(string text)
     {
-        if (text.Length > 2 * 1024 * 1024)
+        if (text.Length > 2 * 1024 * 1024) 
             throw new InvalidDataException("File exceeds 2 MB");
-
+        
         var root = Object(MiniJson.Deserialize(text, maxDepth: 31, strict: true));
-
-        if (Number(root, "version") != 1)
+        
+        if (Number(root, "version") != 1) 
             throw new InvalidDataException("Unsupported emote version");
-
+        
         var value = new Emote
         {
             version = 1,
@@ -43,7 +43,7 @@ internal sealed class Emote
             basePose = root.ContainsKey("basePose") ? Field<string>(root, "basePose") : "pistol",
             tracks = ParseTracks(Field<List<object>>(root, "tracks"))
         };
-
+        
         if (root.ContainsKey("armVariants"))
         {
             var variants = Field<Dictionary<string, object>>(root, "armVariants");
@@ -83,12 +83,12 @@ internal sealed class Emote
 
     internal (string basePose, Track[] tracks) ForArmStance(string stance)
     {
-        if (hideWeapon)
+        if (hideWeapon) 
             stance = "unarmed";
-
+        
         if (armVariants != null && armVariants.TryGetValue(stance, out var variant))
             return (stance, [.. tracks.Where(track => !IsArmBone(track.bone)), .. variant]);
-
+        
         return (basePose, tracks);
     }
 
@@ -102,9 +102,9 @@ internal sealed class Emote
 
     private static float Number(Dictionary<string, object> value, string name)
     {
-        if (!value.TryGetValue(name, out var field) || !(field is long or double))
+        if (!value.TryGetValue(name, out var field) || !(field is long or double)) 
             throw new InvalidDataException("Missing or invalid number: " + name);
-
+        
         return Convert.ToSingle(field, System.Globalization.CultureInfo.InvariantCulture);
     }
 
@@ -112,17 +112,17 @@ internal sealed class Emote
     {
         if (version != 1 || string.IsNullOrWhiteSpace(name) || name.Length > 80 || !Finite(duration) || duration < 0.1f || duration > 120 || !IsStance(basePose))
             throw new InvalidDataException("Invalid emote header");
-
+       
         ValidateTracks(tracks, false);
-
-        if (armVariants == null)
+       
+        if (armVariants == null) 
             return;
-
+        
         foreach (var variant in armVariants)
         {
-            if (!IsStance(variant.Key))
+            if (!IsStance(variant.Key)) 
                 throw new InvalidDataException("Invalid arm stance");
-
+            
             ValidateTracks(variant.Value, true);
         }
     }
@@ -131,13 +131,13 @@ internal sealed class Emote
     {
         if (animationTracks == null || animationTracks.Length > 256)
             throw new InvalidDataException("Invalid animation tracks");
-
+        
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var track in animationTracks)
         {
             if (track == null || string.IsNullOrEmpty(track.bone) || track.bone.Length > 100 || (armsOnly && !IsArmBone(track.bone)) || !ids.Add(track.bone) || track.keys == null || track.keys.Length == 0 || track.keys.Length > 4096)
                 throw new InvalidDataException("Invalid or duplicate track");
-
+            
             float previous = -1;
             foreach (var key in track.keys)
             {

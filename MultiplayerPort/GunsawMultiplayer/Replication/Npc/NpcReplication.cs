@@ -13,7 +13,7 @@ internal sealed class NpcReplication : MonoBehaviour
     private const float RotationFromWire = 360f / ushort.MaxValue;
     private const float LimbOffsetScale = 1024f;
 
-    private const float SnapshotInterval = 0.035f;
+    private const float SnapshotInterval = 0.035f; // ~25hz (- 0.005 for compensate 50fps jittering on headless) 
     private const float DiscoveryInterval = 60f;
     private const float NewBodyRegistrationDelay = 0.25f;
     private const float FullSnapshotInterval = 1f;
@@ -80,7 +80,7 @@ internal sealed class NpcReplication : MonoBehaviour
     private int effectsBytesPerSecond;
     internal static NpcReplication Instance;
     internal static bool ApplyingAuthoritativeDeath;
-
+    
     internal static bool IsEvaluatingAuthoritativePose { get; private set; }
 
     internal static void AlertForRemoteShot(ushort peerId, Vector2 position)
@@ -160,18 +160,18 @@ internal sealed class NpcReplication : MonoBehaviour
                 nextDiscovery = 0f;
                 nextFullSnapshot = 0f;
             }
-
+            
             wasConnected = true;
             wasHost = isHost;
 
             var player = PlayerScript.player;
             if (player == null || player.bodyScript == null)
                 return;
-
+            
             var refreshDiscovery = Time.unscaledTime >= nextDiscovery;
             if (refreshDiscovery)
                 nextDiscovery = Time.unscaledTime + DiscoveryInterval;
-
+            
             if (isHost)
                 UpdateHostNPCs(player, refreshDiscovery);
             else
@@ -196,16 +196,16 @@ internal sealed class NpcReplication : MonoBehaviour
         }
 
         ProcessPendingBodies(player.bodyScript);
-
+        
         while (MultiplayerSession.TryTakeNpcDamage(out var damagePeer, out var damagePacket))
             ApplyClientDamage(damagePeer, damagePacket);
-
+        
         while (MultiplayerSession.TryTakeNpcGrab(out var grabPeer, out var grabPacket))
             ApplyClientGrab(grabPeer, grabPacket);
-
+        
         while (MultiplayerSession.TryTakeNpcImpulse(out var impulsePeer, out var impulsePacket))
             ApplyClientImpulse(impulsePeer, impulsePacket);
-
+        
         if (Time.unscaledTime >= nextSnapshot)
         {
             nextSnapshot = Time.unscaledTime + SnapshotInterval;
@@ -233,7 +233,7 @@ internal sealed class NpcReplication : MonoBehaviour
             }
         }
     }
-
+    
     private void UpdateClientNPCs(PlayerScript? player, bool refreshDiscovery)
     {
         if (refreshDiscovery)
@@ -518,7 +518,7 @@ internal sealed class NpcReplication : MonoBehaviour
         var current = body.transform;
 
         body.GetComponentInParent<AIScript>().Let(it => current = it.transform);
-
+        
         foreach (var tail in body.tails ?? emptyTransforms)
             while (tail != null && tail != current && !tail.IsChildOf(current) && current.parent != null)
                 current = current.parent;
@@ -1675,12 +1675,12 @@ internal sealed class NpcReplication : MonoBehaviour
         if (float.IsNaN(point.x) || float.IsNaN(point.y) || float.IsInfinity(point.x) ||
             float.IsInfinity(point.y) || float.IsNaN(localPoint.x) || float.IsNaN(localPoint.y) ||
             float.IsInfinity(localPoint.x) || float.IsInfinity(localPoint.y)) return;
-
+       
         var remotePlayer = NetworkAvatarManager.RemoteBodyForPeer(peerId);
-
+       
         if (!hostNpcs.TryGetValue(id, out var body) || body == null || body.isAlive || remotePlayer == null || !remotePlayer.isAlive)
             return;
-
+        
         Rigidbody2D target = null;
         var root = NpcRoot(body);
         foreach (var candidate in root.GetComponentsInChildren<Rigidbody2D>(true))
@@ -1689,7 +1689,7 @@ internal sealed class NpcReplication : MonoBehaviour
                 target = candidate;
                 break;
             }
-
+        
         if (target == null)
             return;
         target.simulated = true;
@@ -2005,7 +2005,7 @@ internal sealed class NpcReplication : MonoBehaviour
             {
                 if (isTail && target.Body != null && target.Body.interpolation != RigidbodyInterpolation2D.None)
                     target.Body.interpolation = RigidbodyInterpolation2D.None;
-
+                
                 var parent = isTail && tailJoint != null ? tailJoint.transConnect : transform.parent;
                 var parentTarget = default(TransformTarget);
                 while (parent != null && !proxy.TransformTargets.TryGetValue(parent, out parentTarget))
@@ -2017,13 +2017,13 @@ internal sealed class NpcReplication : MonoBehaviour
                     var parentRotation = Mathf.LerpAngle(parentTarget.From.Rotation, parentTarget.Target.Rotation, parentAmount);
                     var offset = Mathf.DeltaAngle(parentRotation, parent.eulerAngles.z);
                     position = (Vector2) parent.position + (Vector2)(Quaternion.Euler(0f, 0f, offset) * (position - parentPosition));
-                    if (!isTail)
+                    if (!isTail) 
                         rotation += offset;
                 }
-
+                
                 transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, rotation));
                 var hinge = target.Hinge;
-
+                
                 if (isTail && hinge != null && hinge.enabled && hinge.connectedBody != null)
                     transform.position = hinge.connectedBody.transform.TransformPoint(hinge.connectedAnchor) - transform.TransformVector(hinge.anchor);
             }
@@ -2126,7 +2126,7 @@ internal sealed class NpcReplication : MonoBehaviour
             }
             if (proxy.DisplayedDismembermentEffects.Add(manager.GetInstanceID()) && proxy.ReceivedFirstState)
                 NetworkAvatarReplication.SpawnRemoteDismembermentEffects(proxy.Body, manager);
-
+           
             if (manager.dismemberJoint != null)
                 foreach (var joint in manager.dismemberJoint)
                     if (joint != null) joint.enabled = false;

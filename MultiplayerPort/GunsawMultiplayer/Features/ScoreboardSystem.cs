@@ -16,13 +16,13 @@ internal readonly struct PlayerPerformance
         Kills = kills;
         Deaths = deaths;
     }
-
+    
     internal float Accuracy => Ratio(Hits, Misses);
-
+    
     internal float HeadshotRatio => Hits == 0 ? 0f : Mathf.Clamp01((float)Heads / Hits);
-
+    
     internal float DamageRatio => DamageDealt + DamageReceived <= 0f ? 0f : DamageDealt > DamageReceived ? 1f - DamageReceived / (DamageDealt + DamageReceived) : DamageDealt / (DamageDealt + DamageReceived);
-
+    
     private static float Ratio(int hits, int misses) { var total = hits + misses; return total <= 0 ? 0f : (hits > misses ? 1f - (float)misses / total : (float)hits / total); }
 }
 
@@ -109,7 +109,7 @@ internal static class ScoreboardSystem
             localDamageDealt = localDamageReceived = localPvpDamageDealt = 0f;
             return;
         }
-
+        
         var currentScene = SceneManager.GetActiveScene().handle;
         EnsureMapScores();
         if (scene != currentScene)
@@ -131,7 +131,7 @@ internal static class ScoreboardSystem
             preserveForNextScene = false;
             localWasAlive = PlayerScript.player?.bodyScript != null && PlayerScript.player.bodyScript.isAlive;
         }
-
+        
         var body = PlayerScript.player?.bodyScript;
         if (body != null)
         {
@@ -145,7 +145,7 @@ internal static class ScoreboardSystem
             localWasAlive = body.isAlive;
         }
 
-        ushort senderId;
+        ushort senderId; 
         PlayerPerformancePacket packet;
         while (MultiplayerSession.TryTakePlayerPerformance(out senderId, out packet))
         {
@@ -172,7 +172,7 @@ internal static class ScoreboardSystem
                 || killPacket.Epoch is int epoch && epoch != MultiplayerSession.CurrentSceneEpoch) continue;
             if (killPacket.KillerName != null)
                 KillMessageService.Announce(killPacket.Cause, MultiplayerSession.PlayerName(senderId), killPacket.KillerId == 0 ? killPacket.KillerName : MultiplayerSession.PlayerName(killPacket.KillerId), killPacket.Weapon);
-
+            
             if (killPacket.KillerId == 0 || killPacket.KillerId == senderId)
                 continue;
             RecordHostKill(killPacket.KillerId, true);
@@ -186,16 +186,16 @@ internal static class ScoreboardSystem
             MultiplayerSession.Send(new TeamScoresPacket(++teamScoreRevision, teamKills));
         var mission = MissionManager.main;
         var localKills = MultiplayerSession.IsHost ? KillsFor(MultiplayerSession.LocalPeerId) : ForPlayer(MultiplayerSession.LocalPeerId).Kills;
-
-        var local = mission == null ?
-            new PlayerPerformance(0, 0, localPvpHeadShots, localDamageDealt + localPvpDamageDealt, localDamageReceived, localKills, localDeaths) :
+       
+        var local = mission == null ? 
+            new PlayerPerformance(0, 0, localPvpHeadShots, localDamageDealt + localPvpDamageDealt, localDamageReceived, localKills, localDeaths) : 
             new PlayerPerformance(mission.hitShots, mission.missedShots, mission.headShots + localPvpHeadShots, Mathf.Max(localDamageDealt, mission.damageDealt) + localPvpDamageDealt, Mathf.Max(localDamageReceived, Mathf.Max(0f, mission.damageReceived - localPvpDamageDealt)), localKills, localDeaths);
-
+       
         scores[MultiplayerSession.LocalPeerId] = local;
-
-        if (MultiplayerSession.IsHost)
+        
+        if (MultiplayerSession.IsHost) 
             MultiplayerSession.Send(ToPacket(MultiplayerSession.LocalPeerId, local));
-        else
+        else 
             MultiplayerSession.Send(ToPacket(0, new PlayerPerformance(local.Hits, local.Misses, local.Heads, local.DamageDealt, local.DamageReceived, 0, local.Deaths)), 1);
     }
 
@@ -206,10 +206,10 @@ internal static class ScoreboardSystem
             .Where(item => item.kills > 0 || item.deaths > 0)
             .OrderByDescending(item => item.kills).ThenBy(item => item.deaths).ThenBy(item => item.team)
             .Select(item => $"{item.kills}K - {item.deaths}D - <color=#{TeamSystem.Hex(item.team)}>{item.team}</color>").ToArray();
-
-        if (lines.Length == 0)
+        
+        if (lines.Length == 0) 
             return;
-
+            
         var report = "<size=25>Team Score Report</size>\n" + string.Join("\n", lines);
         MultiplayerHud.AddSystemMessage(report);
         if (ChatService.TryCreate(report, true, out var packet)) MultiplayerSession.Send(packet);
@@ -338,7 +338,7 @@ internal static class ScoreboardSystem
 
     private static int KillsFor(ushort peerId) => hostKills.TryGetValue(peerId, out var kills) ? kills : 0;
 
-    private static PlayerPerformance FromPacket(PlayerPerformancePacket packet) =>
+    private static PlayerPerformance FromPacket(PlayerPerformancePacket packet) => 
         new(packet.HitShots, packet.MissedShots, packet.HeadShots, packet.DamageDealt, packet.DamageReceived, packet.Kills, packet.Deaths);
 
     private static PlayerPerformancePacket ToPacket(ushort peerId, PlayerPerformance score) =>

@@ -32,7 +32,7 @@ internal sealed class PropHuntOutline : MonoBehaviour
         ClearRenderers();
         target = targetObject;
         if (targetObject == null) return;
-        if (material == null)
+        if (material == null) 
             material = new Material(Shader.Find("Sprites/Default"));
 
         foreach (var source in sources)
@@ -57,7 +57,7 @@ internal sealed class PropHuntOutline : MonoBehaviour
             return;
         }
         var color = locatorUntil > 0f ? new Color(0f, 0.5f, 1f, Mathf.Clamp01((locatorUntil - Time.unscaledTime) / 3f)) : new Color(1f, 0.9f, 0f, 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / 1.2f));
-
+        
         foreach (var pair in renderers)
         {
             var source = pair.Source;
@@ -65,13 +65,13 @@ internal sealed class PropHuntOutline : MonoBehaviour
             outline.enabled = target != null && source != null && source.enabled && source.gameObject.activeInHierarchy && source.sprite != null && source.color.a > 0f;
             if (!outline.enabled) continue;
             outline.color = color;
-
+         
             if (!silhouettes.TryGetValue(source.sprite, out var silhouette))
             {
                 silhouette = CreateSilhouette(source.sprite);
                 silhouettes.Add(source.sprite, silhouette);
             }
-
+          
             outline.sprite = silhouette;
             outline.flipX = source.flipX;
             outline.flipY = source.flipY;
@@ -108,7 +108,7 @@ internal sealed class PropHuntOutline : MonoBehaviour
             RenderTexture.ReleaseTemporary(buffer);
             Destroy(texture);
         }
-
+        
         var paddedWidth = width + radius * 2;
         var paddedHeight = height + radius * 2;
         texture = new Texture2D(paddedWidth, paddedHeight, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
@@ -122,20 +122,20 @@ internal sealed class PropHuntOutline : MonoBehaviour
     {
         var stride = width + radius * 2;
         var result = new Color32[stride * (height + radius * 2)];
-
+        
         for (var y = 0; y < height; y++)
         for (var x = 0; x < width; x++)
         {
             var alpha = pixels[y * width + x].a;
-            if (alpha == 0)
+            if (alpha == 0) 
                 continue;
-
+            
             for (var dy = -radius; dy <= radius; dy++)
             for (var dx = -radius; dx <= radius; dx++)
             {
-                if (dx * dx + dy * dy > radius * radius)
+                if (dx * dx + dy * dy > radius * radius) 
                     continue;
-
+                
                 var index = (y + radius + dy) * stride + x + radius + dx;
                 if (result[index].a < alpha) result[index] = new Color32(255, 255, 255, alpha);
             }
@@ -161,8 +161,8 @@ internal sealed class PropHuntOutline : MonoBehaviour
             Destroy(silhouette.texture);
             Destroy(silhouette);
         }
-
-        if (material != null)
+        
+        if (material != null) 
             Destroy(material);
     }
 }

@@ -8,6 +8,15 @@ internal static class MultiplayerSceneLoadPatch
     private static MethodBase TargetMethod() =>
         AccessTools.EnumeratorMoveNext(AccessTools.Method(typeof(SceneLoader), "Load"));
 
+    /*
+    [Harmony dif]
+    --- a/SceneLoader.cs
+    +++ b/SceneLoader.cs
+    @@ private IEnumerator Load(string scene)
+    -    while (fadeAmount < 1f)
+    +    while (fadeAmount < 0f)
+             yield return null;
+    */
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var codes = instructions.ToList();

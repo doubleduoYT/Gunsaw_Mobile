@@ -211,7 +211,7 @@ internal readonly struct WorldSnapshotPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.WorldSnapshot;
-
+    
     public DeliverySettings Settings => new (false, true, false);
 
     public void Write(ref PacketWriter writer)
@@ -259,30 +259,30 @@ internal readonly struct WorldSnapshotPacket : IGamePacket
         var pending = Read(ref pendingReader);
         var incomingReader = new PacketReader(incomingData);
         var incoming = Read(ref incomingReader);
-
+        
         if (pending.SceneEpoch != incoming.SceneEpoch)
             return incoming;
-
+            
         var older = pending;
         var newer = incoming;
-
+        
         if (unchecked((uint)(incoming.Sequence - pending.Sequence)) >= 0x80000000u)
         {
             older = incoming;
             newer = pending;
         }
-
+        
         var states = new Dictionary<ulong, WorldBodySnapshot>();
-
+        
         foreach (var body in older.Bodies)
             states[body.Id] = body;
-
+         
         foreach (var body in newer.Bodies)
             states[body.Id] = body;
-
+            
         if (states.Count > ushort.MaxValue)
             throw new InvalidDataException("Too many pending world bodies.");
-
+        
         return new WorldSnapshotPacket(newer.SceneEpoch, newer.Sequence, states.Values.ToArray(), newer.SampleTime);
     }
 

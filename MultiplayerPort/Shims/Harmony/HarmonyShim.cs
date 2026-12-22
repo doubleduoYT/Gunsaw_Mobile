@@ -44,6 +44,7 @@ namespace HarmonyLib
         public int Priority { get; }
     }
 
+    // ordering hints between plugins: the weaver bakes one known patch order, so these are inert
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
     public class HarmonyBefore : Attribute
     {
@@ -70,6 +71,7 @@ namespace HarmonyLib
         public MethodInfo method;
     }
 
+    /// <summary>Runtime Harmony on IL2CPP: patches were woven into the player assemblies at build time.</summary>
     public class Harmony
     {
         public Harmony(string id) { Id = id; }
@@ -77,6 +79,7 @@ namespace HarmonyLib
 
         public void PatchAll()
         {
+            UnityEngine.Debug.Log("[Harmony shim] " + Id + ": patches are pre-woven (HGSoft GunsawWeaver).");
         }
 
         public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null,
@@ -174,6 +177,7 @@ namespace HarmonyLib
         }
     }
 
+    // ---- transpiler surface: present so the mod links; never executed on device.
     public class CodeInstruction
     {
         public OpCode opcode;
@@ -201,6 +205,7 @@ namespace HarmonyLib
 
 namespace HarmonyLib.Public.Patching
 {
+    /// <summary>Referenced by woven code (HarmonyX wraps prefix exceptions with this logger).</summary>
     public class HarmonyManipulator
     {
         public static void LogPatchException(object errorObject, string patch)

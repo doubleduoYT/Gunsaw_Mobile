@@ -14,7 +14,7 @@ internal readonly struct EditorChecksumPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.EditorChecksum;
-
+    
     public DeliverySettings Settings => new(true, false, false);
 
     public void Write(ref PacketWriter writer)

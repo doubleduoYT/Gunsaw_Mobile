@@ -45,7 +45,7 @@ internal static partial class MultiplayerSession
         Send(new CustomLevelSuggestionPacket(levelCode, sizeKiB), hostPeerId, true);
     }
 
-    internal static bool TryTakeCustomLevelSuggestion(out ushort peerId, out CustomLevelSuggestionPacket suggestion) =>
+    internal static bool TryTakeCustomLevelSuggestion(out ushort peerId, out CustomLevelSuggestionPacket suggestion) => 
         TryTakePacket(customLevelSuggestions, out peerId, out suggestion);
 
     internal static bool TryTakeSnapshot(out ushort peerId, out PlayerSnapshotPacket packet)
@@ -67,7 +67,7 @@ internal static partial class MultiplayerSession
     }
 
     internal static bool TryTakeWorldSnapshot(out byte[] data) => TryTakePacket(worldSnapshots, out _, out data);
-
+    
     internal static bool TryTakeWorldEnvironment(out WorldEnvironmentPacket packet) => TryTakePacket(worldEnvironments, out _, out packet);
 
     internal static bool TryTakeDoorState(out ushort peerId, out DoorStatePacket packet) => TryTakePacket(doorStates, out peerId, out packet);

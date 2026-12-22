@@ -56,7 +56,7 @@ internal static class EditorPacketData
         var count = ReadNonNegative(ref reader);
         if (count > 100000 || count > reader.Remaining / 21)
             throw new InvalidDataException("Invalid editor change count.");
-
+        
         var changes = new EditorObjectChange[count];
         var ids = new HashSet<Guid>();
         for (var index = 0; index < count; index++)
@@ -65,20 +65,20 @@ internal static class EditorPacketData
             var version = ReadNonNegative(ref reader);
             if (!ids.Add(id))
                 throw new InvalidDataException("Duplicate editor object identity.");
-
+            
             LevelPart? part = null;
             var scale = Vector3.one;
             if (reader.ReadBoolean())
             {
                 part = new LevelPart(new Vector2(ReadFinite(ref reader), ReadFinite(ref reader)),ReadFinite(ref reader), reader.ReadBinaryString())
                 {
-                    id = reader.ReadInt32(),
-                    activId = reader.ReadInt32(),
+                    id = reader.ReadInt32(), 
+                    activId = reader.ReadInt32(), 
                     team = reader.ReadBinaryString(),
                     size = new Vector2(ReadFinite(ref reader), ReadFinite(ref reader)),
                     force = new Vector2(ReadFinite(ref reader), ReadFinite(ref reader))
                 };
-
+                
                 if (string.IsNullOrEmpty(part.path) || part.path.Length > 512 || (part.path != PaperNoteData.Path && part.team.Length > 1024 * 1024))
                     throw new InvalidDataException("Invalid editor object data.");
                 scale = new Vector3(ReadFinite(ref reader), ReadFinite(ref reader), ReadFinite(ref reader));
@@ -125,7 +125,7 @@ internal static class EditorPacketData
     internal static int ReadNonNegative(ref PacketReader reader)
     {
         var value = reader.ReadInt32();
-        if (value < 0)
+        if (value < 0) 
             throw new InvalidDataException("Invalid editor revision.");
         return value;
     }

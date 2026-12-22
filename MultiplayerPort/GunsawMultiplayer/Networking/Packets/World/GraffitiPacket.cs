@@ -20,7 +20,7 @@ internal readonly struct GraffitiPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.Graffiti;
-
+    
     public DeliverySettings Settings => new(true, false, false, true);
 
     public void Write(ref PacketWriter writer)

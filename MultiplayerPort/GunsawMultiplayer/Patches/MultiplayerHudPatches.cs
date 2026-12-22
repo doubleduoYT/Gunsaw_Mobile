@@ -48,7 +48,7 @@ internal sealed partial class MultiplayerHud
         {
             return (null != MultiplayerHud.Instance && MultiplayerHud.Instance.ChatOpen) &&
 #if HG_MOBILE
-
+                // phone: the touch controls keep working while the chat panel is open without the keyboard
                 Controls.IsTextInputSelected &&
 #endif
                 !readingChatInput &&

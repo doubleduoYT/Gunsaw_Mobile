@@ -56,7 +56,7 @@ public class VoyagerBody
     {
         if (body == null || !MultiplayerSession.PvpEnabled || body.GetComponentInChildren<CarverCamo>(true) == null)
             return 1f;
-
+        
         return PvpVoyagerVisibility(body, true);
     }
 

@@ -269,17 +269,17 @@ internal sealed class LogicTickService : MonoBehaviour
 
     internal static void Unregister(ILogicTickNode node)
     {
-        if (instance == null || node == null)
+        if (instance == null || node == null) 
             return;
-
+        
         instance.nodes.Remove(node);
     }
 
     internal static void OutputHigh(int activationId)
     {
-        if (activationId < 0 || !CanSimulate)
+        if (activationId < 0 || !CanSimulate) 
             return;
-
+        
         Ensure().outputs.Add(activationId);
     }
 
@@ -479,10 +479,10 @@ internal sealed class LogicTickService : MonoBehaviour
         foreach (var node in snapshot)
         {
             var behaviour = node as MonoBehaviour;
-
+            
             if (node == null || behaviour == null || !behaviour.isActiveAndEnabled)
                 continue;
-
+            
             node.LogicEvaluate();
         }
 

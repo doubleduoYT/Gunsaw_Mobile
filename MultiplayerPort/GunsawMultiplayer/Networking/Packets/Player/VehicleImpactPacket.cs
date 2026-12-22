@@ -18,7 +18,7 @@ internal readonly struct VehicleImpactPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.VehicleImpact;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

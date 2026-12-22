@@ -166,7 +166,7 @@ internal static class LobbySettingsSchema
         foreach (var field in typeof(LobbySettings).GetFields(BindingFlags.Instance | BindingFlags.Public))
         {
             var option = field.GetCustomAttribute<LobbySettingAttribute>();
-            if (option == null)
+            if (option == null) 
                 throw new InvalidOperationException("Lobby setting lacks metadata: " + field.Name);
             if (option.ConfigKey == null && option.CommandLineFlag == null)
                 throw new InvalidOperationException("Lobby setting has no persistence or command-line binding: " + field.Name);

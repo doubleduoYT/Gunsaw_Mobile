@@ -13,7 +13,7 @@ internal static class CustomPropVisual
 
         if (crateMaterial == null)
             crateMaterial = Resources.Load<GameObject>("Building/Crate")?.GetComponent<SpriteRenderer>()?.sharedMaterial;
-
+      
         if (crateMaterial != null)
             renderer.sharedMaterial = crateMaterial;
     }

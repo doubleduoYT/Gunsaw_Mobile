@@ -8,7 +8,7 @@ internal readonly struct EditorSnapshotRequestPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.EditorSnapshotRequest;
-
+    
     public DeliverySettings Settings => new(true, false, false);
 
     public void Write(ref PacketWriter writer)

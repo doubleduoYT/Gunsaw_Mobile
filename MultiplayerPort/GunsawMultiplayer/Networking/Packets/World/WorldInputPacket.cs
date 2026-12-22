@@ -28,7 +28,7 @@ internal readonly struct WorldInputPacket : IGamePacket
     internal WorldInputPacket(WorldInputState[] states) => States = states ?? [];
 
     public PacketType Type => PacketType.WorldInput;
-
+    
     public DeliverySettings Settings => new (false, true, true);
 
     public void Write(ref PacketWriter writer)

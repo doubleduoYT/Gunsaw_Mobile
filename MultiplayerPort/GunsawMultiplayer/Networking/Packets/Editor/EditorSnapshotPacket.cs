@@ -22,7 +22,7 @@ internal readonly struct EditorSnapshotPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.EditorSnapshot;
-
+    
     public DeliverySettings Settings => new(true, false, false, compress: true);
 
     public void Write(ref PacketWriter writer)
@@ -49,7 +49,7 @@ internal readonly struct EditorSnapshotPacket : IGamePacket
         var changes = EditorPacketData.ReadChanges(ref reader);
         if (changes.Any(change => change.Part == null || change.Version == 0 || change.Version > revision))
             throw new InvalidDataException("Invalid editor snapshot version.");
-
+        
         return new EditorSnapshotPacket(epoch, session, revision, request, allowedEditors, checksum, environment, changes);
     }
 }

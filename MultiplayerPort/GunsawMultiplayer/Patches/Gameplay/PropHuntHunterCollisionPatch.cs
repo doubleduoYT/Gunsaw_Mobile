@@ -16,7 +16,7 @@ internal static class PropHuntHunterLimbCollisionPatch
     {
         if (!PropHuntSystem.Enabled || body == null || other == null)
             return false;
-
+        
         var target = other.GetComponent<LimbScript>()?.body ?? other.GetComponentInParent<BodyScript>();
         return PropHuntSystem.FriendlyHunters(NetworkAvatarManager.PeerIdOfBody(body), NetworkAvatarManager.PeerIdOfBody(target));
     }

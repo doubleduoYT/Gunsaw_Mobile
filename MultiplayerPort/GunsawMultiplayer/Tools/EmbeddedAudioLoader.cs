@@ -6,7 +6,7 @@ using UnityEngine.Networking;
 internal class EmbeddedAudioLoader
 {
     private static readonly Dictionary<string, AudioClip> Cache = new();
-
+    
     internal static AudioClip RespawnSound;
     internal static AudioClip SprayerSound;
     internal static AudioClip StunSound;
@@ -79,6 +79,6 @@ internal class EmbeddedAudioLoader
 
     private static void TryDelete(string path)
     {
-        try { if (File.Exists(path)) File.Delete(path); } catch { }
+        try { if (File.Exists(path)) File.Delete(path); } catch { /* holy inliners */ }
     }
 }

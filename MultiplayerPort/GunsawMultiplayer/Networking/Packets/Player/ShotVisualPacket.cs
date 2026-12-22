@@ -33,7 +33,7 @@ internal readonly struct ShotVisualPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.ShotVisual;
-
+    
     public DeliverySettings Settings => DeliverySettings.Default;
 
     public void Write(ref PacketWriter writer)

@@ -14,7 +14,7 @@ internal readonly struct VelvetWebPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.VelvetWeb;
-
+    
     public DeliverySettings Settings => DeliverySettings.Default;
 
     public void Write(ref PacketWriter writer)

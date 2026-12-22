@@ -13,6 +13,7 @@ public static class FramebufferTest
         Vram0.ClearAll();
         Vram1.ClearAll();
 
+        // walking through every P0 cell
         i = 0;
         p = Coord.Make(0, 0);
         Vram0.Set(p);
@@ -27,6 +28,7 @@ public static class FramebufferTest
         Cpu.Wait(1);
         Vram0.Clear(p);
 
+        // horizontal lines
         y = 0;
         while (y < 8)
         {
@@ -46,6 +48,7 @@ public static class FramebufferTest
             y++;
         }
 
+        // vertical lines
         x = 0;
         while (x < 8)
         {
@@ -65,6 +68,7 @@ public static class FramebufferTest
             x++;
         }
 
+        // x
         i = 0;
         while (i < 8)
         {
@@ -75,6 +79,7 @@ public static class FramebufferTest
         Cpu.Wait(3);
         Vram0.ClearAll();
 
+        // checkerboard with confirm (P0)
         y = 0;
         while (y < 8)
         {
@@ -106,6 +111,7 @@ public static class FramebufferTest
             y++;
         }
 
+        // border
         Vram0.ClearAll();
         i = 0;
         while (i < 8)
@@ -118,6 +124,7 @@ public static class FramebufferTest
         }
         Cpu.Wait(3);
 
+        // :)
         Vram0.ClearAll();
         Vram0.Set(Coord.Make(2, 2));
         Vram0.Set(Coord.Make(5, 2));
@@ -129,6 +136,7 @@ public static class FramebufferTest
         Vram0.Set(Coord.Make(5, 5));
         Cpu.Wait(3);
 
+        // fill & clear
         y = 0;
         while (y < 8)
         {
@@ -152,6 +160,7 @@ public static class FramebufferTest
             y++;
         }
 
+        // checkerboard with confirm (P1)
         y = 0;
         while (y < 8)
         {
@@ -182,6 +191,7 @@ public static class FramebufferTest
             y++;
         }
 
+        // border (P0) + X (P1)
         Vram0.ClearAll();
         Vram1.ClearAll();
         i = 0;

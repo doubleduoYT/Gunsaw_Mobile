@@ -103,7 +103,7 @@ internal sealed class PlayerDetectorRuntime : LogicRuntimeBase
     {
         if (data == null || !LogicTickService.CanSimulate)
             return;
-
+        
         current.Clear();
         advancedCurrent?.Clear();
         var localBody = PlayerScript.player == null ? null : PlayerScript.player.bodyScript;
@@ -143,7 +143,7 @@ internal sealed class PlayerDetectorRuntime : LogicRuntimeBase
                 break;
             }
         }
-
+        
         (inside, current) = (current, inside);
     }
 
@@ -151,14 +151,14 @@ internal sealed class PlayerDetectorRuntime : LogicRuntimeBase
     {
         if (body == null || !body.isAlive || (!distanceDisabled && !body.gameObject.activeInHierarchy))
             return;
-
+       
         var point = transform.InverseTransformPoint(body.transform.position);
         if (!(Mathf.Abs(point.x) <= size.x * 0.5f && Mathf.Abs(point.y) <= size.y * 0.5f))
             return;
-
+            
         if (!peer.HasValue && !NpcReplication.IsNpc(body, localBody))
             return;
-
+            
         if (!string.IsNullOrWhiteSpace(data.team) && !(peer.HasValue && TeamSystem.Enabled
                 ? TeamSystem.MatchesSpawnTeam(peer.Value, data.team)
                 : string.Equals(body.team, data.team.Trim(), StringComparison.Ordinal)))
@@ -190,7 +190,7 @@ internal sealed class PlayerDetectorRuntime : LogicRuntimeBase
         var id = added ? data.outAdd : data.outRemove;
         if (id < 0)
             return;
-
+        
         foreach (var target in GameObject.FindGameObjectsWithTag("Activateable"))
             target.Let( it => it.SendMessage("Activate", id, SendMessageOptions.DontRequireReceiver));
     }

@@ -28,7 +28,7 @@ internal readonly struct ObserverStatePacket : IGamePacket
     }
 
     public PacketType Type => PacketType.ObserverState;
-
+    
     public DeliverySettings Settings => DeliverySettings.Default;
 
     public void Write(ref PacketWriter writer)

@@ -7,7 +7,7 @@ public readonly struct DeliverySettings
     public readonly bool Replaceable;
     public readonly bool Priority;
     public readonly bool Compress;
-
+    
     public DeliverySettings(bool reliable, bool replaceable, bool priority, bool compress = false)
     {
         Reliable = reliable;

@@ -20,7 +20,7 @@ internal readonly struct WorldDamagePacket : IGamePacket
     }
 
     public PacketType Type => PacketType.WorldDamage;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

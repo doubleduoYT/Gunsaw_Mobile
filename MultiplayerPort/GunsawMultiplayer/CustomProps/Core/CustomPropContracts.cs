@@ -90,7 +90,7 @@ public interface ICustomPropDefinition
 public interface ICustomPropAreaDefinition : ICustomPropDefinition
 {
     void ConfigureEditorRenderer(SpriteRenderer renderer);
-
+    
     void CreateRuntime(GameObject gameObject, object data, Vector2 size);
 }
 

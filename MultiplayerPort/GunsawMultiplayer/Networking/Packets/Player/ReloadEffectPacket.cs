@@ -26,7 +26,7 @@ internal readonly struct ReloadEffectPacket : IGamePacket
     };
 
     public PacketType Type => PacketType.ReloadEffect;
-
+    
     public DeliverySettings Settings => DeliverySettings.Default;
 
     public void Write(ref PacketWriter writer)

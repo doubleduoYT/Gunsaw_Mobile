@@ -139,15 +139,15 @@ internal sealed partial class MultiplayerLobbyUi : MonoBehaviour
             if (root != null && root.activeSelf) root.SetActive(false);
             return;
         }
-
+        
         if (scene.name == "LevelSelect" && menu == null)
             menu = FindObjectOfType<MainMenuManager>();
-
+            
         if (root == null || customLevelBrowser == null || !customLevelBrowser.IsReady)
         {
             if (menu == null)
                 return;
-
+                
             root.Let(it => Destroy(it));
             root = null;
             panel = null;
@@ -733,6 +733,7 @@ internal sealed partial class MultiplayerLobbyUi : MonoBehaviour
         });
         closeLobbyButton = CreateButton(lobbyGroup.transform, "CLOSE LOBBY", new Vector2(155f, -350f), new Vector2(280f, 46f));
         closeLobbyButton.onClick.AddListener(() => plugin.CloseHostedLobby());
+
 
         var customGroup = CreateGroup(panel.transform, "CUSTOM LEVEL", new Vector2(-335f, 340f), new Vector2(600f, 90f));
         var paste = CreateIconButton(customGroup.transform, LobbyIcon.Paste, "Paste level from clipboard", new Vector2(156f, -12f), new Vector2(44f, 42f));
@@ -1345,7 +1346,7 @@ internal sealed partial class MultiplayerLobbyUi : MonoBehaviour
         {
             if (MultiplayerSession.IsActive && !MultiplayerSession.IsHost)
                 return;
-
+                
             plugin.lobbySettings = new LobbySettings();
             RefreshPendingSettings();
             plugin.SaveLobbyPreferences();
@@ -1434,13 +1435,13 @@ internal sealed partial class MultiplayerLobbyUi : MonoBehaviour
     {
         if (!plugin.CanJoinLobby)
             return;
-
+        
         if (!plugin.IsLobbyOnAnotherServer(lobby))
         {
             plugin.JoinLobby(lobby);
             return;
         }
-
+        
         pendingJoinLobby = lobby;
         crossServerDialog.transform.SetAsLastSibling();
         crossServerDialog.SetActive(true);
@@ -1448,9 +1449,9 @@ internal sealed partial class MultiplayerLobbyUi : MonoBehaviour
 
     private void OpenResetSettingsDialog()
     {
-        if (resetSettingsDialog == null || MultiplayerSession.IsActive && !MultiplayerSession.IsHost)
+        if (resetSettingsDialog == null || MultiplayerSession.IsActive && !MultiplayerSession.IsHost) 
             return;
-
+            
         presetsPanel.SetActive(false);
         resetSettingsDialog.transform.SetAsLastSibling();
         resetSettingsDialog.SetActive(true);
@@ -2261,7 +2262,7 @@ internal sealed partial class MultiplayerLobbyUi : MonoBehaviour
                 winterLights[i] = layer.canvasRenderer;
             }
         }
-
+        
         if (!winterDecorations.activeSelf)
             winterDecorations.SetActive(true);
 
@@ -2295,7 +2296,7 @@ internal sealed partial class MultiplayerLobbyUi : MonoBehaviour
         {
             if (eventData.button != PointerEventData.InputButton.Left)
                 return;
-
+                
             var delta = eventData.delta / Owner.root.GetComponent<Canvas>().scaleFactor;
             Owner.window.anchoredPosition += delta;
         }

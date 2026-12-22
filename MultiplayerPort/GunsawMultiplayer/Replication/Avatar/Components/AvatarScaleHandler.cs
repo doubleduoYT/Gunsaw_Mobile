@@ -6,7 +6,7 @@ internal static class AvatarScaleHandler
     private const float Maximum = 3f;
 
     internal static float Clamp(float value) => Mathf.Clamp(value, Minimum, Maximum);
-
+    
     internal static bool Incorrect(float value) => float.IsNaN(value) || float.IsInfinity(value) || value < Minimum || value > Maximum;
 
     internal static bool TrySet(BodyScript body, float value)

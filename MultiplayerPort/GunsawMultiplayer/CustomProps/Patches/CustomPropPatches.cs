@@ -227,7 +227,7 @@ internal static class CustomPropRuntimeLoadPatch
         PaperNoteRuntime.Attach(__instance);
         WeaponPropRespawnSystem.AttachRuntime();
         ToggleableLampSystem.AttachRuntime();
-
+        
         CustomPropEditorController.CreateRuntime();
         LogicTickService.AttachLocalPlayTest();
         LogicTickService.CompleteLevelLoad(__instance.gameObject.scene.handle);

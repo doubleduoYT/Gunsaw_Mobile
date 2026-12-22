@@ -18,29 +18,29 @@ internal sealed class PropHuntHud : MonoBehaviour
             return;
         }
         player = PlayerScript.player;
-
+        
         if (PropHuntSystem.IsHunter(MultiplayerSession.LocalPeerId))
         {
             if (player == null || player.mainCanvas == null || player.ammoText == null)
                 return;
-
+                
             if (locator == null)
                 locator = CreateLine(-134f);
-
+                
             locator.gameObject.SetActive(PropHuntSystem.LocatorVisible && !GameManager.main.paused);
             SetPerk(locator, "[J] Locator", PropHuntSystem.LocatorCooldown);
             return;
         }
 
-        if (outline == null)
+        if (outline == null) 
             outline = gameObject.AddComponent<PropHuntOutline>();
-
+            
         var target = PropHuntSystem.StunTarget();
         outline.SetTarget(target == 0 ? null : NetworkAvatarManager.RemoteBodyForPeer(target));
-
-        if (player == null || player.mainCanvas == null || player.ammoText == null)
+        
+        if (player == null || player.mainCanvas == null || player.ammoText == null) 
             return;
-
+            
         if (change == null)
         {
             change = CreateLine(-26f);
@@ -96,12 +96,12 @@ internal sealed class PropHuntHud : MonoBehaviour
     private void Restore()
     {
         outline.Let(Destroy);
-
+        
         foreach (var pair in hidden)
             pair.Key.Let(it => it.SetActive(pair.Value));
 
         hidden.Clear();
-
+        
         locator.Let(it => Destroy(it.gameObject));
         change.Let(it => Destroy(it.gameObject));
         stun.Let(it => Destroy(it.gameObject));

@@ -114,13 +114,13 @@ internal static class MultiplayerCrateSpawnerTickCullPatch
                 return;
 
         var renderer = spawner.GetComponent<SpriteRenderer>();
-        if (renderer == null || !renderer.enabled)
+        if (renderer == null || !renderer.enabled) 
             return;
 
         var spawned = UnityEngine.Object.Instantiate(spawner.spawnPrefab, spawner.transform.position, spawner.transform.rotation);
         if (spawned == null)
             return;
-
+            
         spawned.AddComponent<RuntimeSpawnedCrate>();
         GunsawMultiplayerPlugin.World.bodies.RegisterRuntimeWorldBodies(spawned);
     }

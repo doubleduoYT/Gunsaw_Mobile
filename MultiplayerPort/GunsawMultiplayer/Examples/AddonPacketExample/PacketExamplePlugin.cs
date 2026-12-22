@@ -10,7 +10,7 @@ public sealed class PacketExamplePlugin : BaseUnityPlugin
     public const string PluginGuid = "com.examples.modpacket";
     private AddonChannel channel = null!;
     private ushort sequence;
-
+    
     private bool pendingPingNewPeers = true;
     private bool pingNewPeers = true;
     private string exampleText = "Lobby ping";
@@ -21,7 +21,7 @@ public sealed class PacketExamplePlugin : BaseUnityPlugin
     private void Awake()
     {
         channel = MultiplayerApi.RegisterPacketChannel(PluginGuid, OnPeerReady);
-
+        
         channel.RegisterPacket(PingPacket.Read, OnPing);
         channel.RegisterPacket(PongPacket.Read, OnPong);
 
@@ -50,7 +50,7 @@ public sealed class PacketExamplePlugin : BaseUnityPlugin
         }
 
         var packet = new PingPacket(sequence = unchecked((ushort) (sequence + 1)));
-        var count = channel.Broadcast(packet);
+        var count = channel.Broadcast(packet); // for all players
         MultiplayerApi.AddLocalChatMessage($"Ping #{packet.Number} queued for {count} peers");
     }
 
@@ -59,7 +59,7 @@ public sealed class PacketExamplePlugin : BaseUnityPlugin
         if (MultiplayerApi.IsHost && !pingNewPeers) return;
 
         var packet = new PingPacket(sequence = unchecked((ushort) (sequence + 1)));
-        Logger.LogInfo(channel.TrySend(peerId, packet)
+        Logger.LogInfo(channel.TrySend(peerId, packet) // for player by peerId
             ? $"Ping #{packet.Number} queued for peer {peerId}"
             : $"Could not queue ping #{packet.Number} for peer {peerId}"
         );

@@ -28,20 +28,20 @@ internal static partial class MultiplayerSession
 
     internal static AddonChannel RegisterAddonChannel(string pluginGuid, ushort version, Action<ushort, byte[]>? onMessage, Action<ushort>? onPeerReady)
     {
-        if (!ValidAddonGuid(pluginGuid))
+        if (!ValidAddonGuid(pluginGuid)) 
             throw new ArgumentException("Invalid plugin GUID.", nameof(pluginGuid));
-
-        if (version == 0)
+        
+        if (version == 0) 
             throw new ArgumentOutOfRangeException(nameof(version));
-
+        
         lock (statusLock)
         {
-            if (socket != null)
+            if (socket != null) 
                 throw new InvalidOperationException("Register addon channels before joining a lobby.");
-
-            if (addonChannels.Count >= MaxAddonChannels)
+            
+            if (addonChannels.Count >= MaxAddonChannels) 
                 throw new InvalidOperationException("Too many addon channels.");
-
+            
             var channel = new AddonChannel(pluginGuid, version, addonChannels.Count << 16, onMessage, onPeerReady);
             addonChannels.Add(pluginGuid, channel);
             return channel;
@@ -62,10 +62,10 @@ internal static partial class MultiplayerSession
 
     internal static void ValidateAddonPayload(byte[] payload)
     {
-        if (payload == null)
+        if (payload == null) 
             throw new ArgumentNullException(nameof(payload));
-
-        if (payload.Length > AddonChannel.MaxPayloadBytes)
+        
+        if (payload.Length > AddonChannel.MaxPayloadBytes) 
             throw new ArgumentOutOfRangeException(nameof(payload));
     }
 
@@ -76,7 +76,7 @@ internal static partial class MultiplayerSession
         {
             if (socket == null || !relayConnected || !peers.Contains(target) || !addonPeers.TryGetValue(target, out var peer) || !peer.ManifestSent || !Compatible(peer, channel))
                 return false;
-
+            
             var writer = new PacketWriter(payload.Length + MaxAddonGuidBytes + 8);
             PacketHeader.Write(ref writer, PacketType.AddonMessage);
             writer.WriteBinaryString(channel.Guid);
@@ -93,34 +93,34 @@ internal static partial class MultiplayerSession
         {
             if (socket != receiveSocket || !relayConnected || sender == 0 || sender == localPeerId || addonChannels.Count == 0 || blockedPeers.Contains(sender))
                 return;
-
+            
             var reader = new PacketReader(packet.Payload);
             if (packet.Type == PacketType.AddonManifest)
             {
                 if (addonPeers.TryGetValue(sender, out var peer) && peer.Versions != null)
                     return;
-
+                
                 if (peer == null && !peers.Contains(sender) && addonPeers.Count(pair => !peers.Contains(pair.Key)) >= 64)
                     return;
-
+                
                 var versions = new Dictionary<string, ushort>(StringComparer.Ordinal);
                 var count = 0;
                 while (reader.Remaining > 0)
                 {
                     if (++count > MaxAddonChannels)
                         return;
-
+                    
                     var guid = reader.ReadBinaryString();
                     var version = reader.ReadUInt16();
                     if (!ValidAddonGuid(guid) || version == 0 || versions.ContainsKey(guid))
                         return;
-
+                    
                     versions.Add(guid, version);
                 }
-
+                
                 if (peer == null)
                     addonPeers.Add(sender, peer = new AddonPeer());
-
+                
                 peer.Versions = versions;
                 return;
             }
@@ -128,15 +128,15 @@ internal static partial class MultiplayerSession
             if (addonInbox.Count >= MaxPendingAddonMessages ||
                 (!peers.Contains(sender) && (!timedOutPeers.Contains(sender) || !peerHelloSequences.ContainsKey(sender))))
                 return;
-
+            
             var channelGuid = reader.ReadBinaryString();
             var channelVersion = reader.ReadUInt16();
             if (!addonChannels.TryGetValue(channelGuid, out var channel) || channel.Version != channelVersion || reader.Remaining > AddonChannel.MaxPayloadBytes)
                 return;
-
+            
             if (addonPeers.TryGetValue(sender, out var senderAddonPeer) && senderAddonPeer.Versions != null && !Compatible(senderAddonPeer, channel))
                 return;
-
+            
             var senderPeer = TouchPeerLocked(sender, null);
             if (senderPeer != null)
                 addonInbox.Enqueue((sender, senderPeer, channel, reader.ReadRemainingBytes(), DateTime.UtcNow.Ticks));

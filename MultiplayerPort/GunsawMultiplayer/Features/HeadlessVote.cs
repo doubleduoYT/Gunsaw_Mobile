@@ -33,7 +33,7 @@ internal sealed class HeadlessVote
         {
             if (!ballots.TryGetValue(voter, out var choice))
                 continue;
-
+            
             if (choice)
                 yes++;
             else

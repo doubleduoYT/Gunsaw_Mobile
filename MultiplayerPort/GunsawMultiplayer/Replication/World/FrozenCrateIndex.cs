@@ -76,10 +76,10 @@ internal sealed class FrozenCrateIndex
             var middle = low + (high - low) / 2;
             var position = crates[middle].Position;
             var coordinate = xAxis ? position.x : position.y;
-
+            
             if (coordinate < value || (upper && coordinate == value))
                 low = middle + 1;
-            else
+            else 
                 high = middle;
         }
         return low;

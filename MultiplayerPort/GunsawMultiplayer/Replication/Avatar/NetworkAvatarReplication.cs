@@ -284,11 +284,11 @@ internal class NetworkAvatarReplication : MonoBehaviour
             remoteTailRootSprites.Add(tail == null ? new SpriteRenderer[0] : tail.GetComponentsInChildren<SpriteRenderer>(true));
         foreach (var behaviour in avatar.GetComponentsInChildren<MonoBehaviour>()) behaviour.enabled = false;
         foreach (var animator in avatar.GetComponentsInChildren<Animator>()) animator.enabled = false;
-
+       
         var remoteCrystalTongue = avatar.GetComponentInChildren<CrystalTongue>(true);
         remoteCrystalTongueLine = remoteCrystalTongue == null ? null : remoteCrystalTongue.line;
         if (remoteCrystalTongueLine != null) remoteCrystalTongueLine.enabled = false;
-
+        
         UpdateRemotePhysicsMode();
         CacheDismembermentVisuals();
         CreateRemoteLevitLine(avatar.transform);
@@ -384,7 +384,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
     {
         if (remoteBody == null || remoteBody.rb == null)
             return;
-
+        
         var performanceStarted = MultiplayerPerformance.Start();
         try
         {
@@ -533,7 +533,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
     {
         if (remoteBody == null)
             return;
-
+        
         receivedPlayerState = true;
         var remoteHealth = packet.Health;
         var wasRemoteAlive = lastRemoteAlive;
@@ -591,11 +591,11 @@ internal class NetworkAvatarReplication : MonoBehaviour
                 inventorySprites[index] = NetworkWireId.FromString(remoteBody.weapons[index] == null
                     ? ""
                     : NetworkAvatarUtilities.SpriteId(remoteBody.weapons[index].sprite));
-
+      
         var weaponSprite = weaponSlot >= 0 && weaponSlot < inventorySprites.Length
             ? inventorySprites[weaponSlot]
             : 0UL;
-
+        
         var inventoryKey = weaponSlot + "|" + string.Join("|", inventorySprites);
         if (inventoryKey != appliedInventory)
         {
@@ -610,7 +610,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
 
         if (weaponSlot >= 0 && weaponSlot < remoteBody.weaponAmmos.Count)
             remoteBody.weaponAmmos[weaponSlot] = weaponAmmo;
-
+        
         if (weaponSlot < 0)
         {
             if (!remoteBody.unarmed)
@@ -728,7 +728,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
             vehicle.occupJoint = null;
             KartPassengers.RegisterDriver(vehicle, remoteBody);
         }
-        else
+        else 
             KartPassengers.Attach(vehicle, remoteBody, false);
 
         remoteBody.inVehicle = true;
@@ -866,17 +866,17 @@ internal class NetworkAvatarReplication : MonoBehaviour
             SnapRemoteVehicleLimbs();
             remoteBody.enabled = false;
         }
-
+        
         if (remoteAvatar != null)
             foreach (var limb in remoteAvatar.GetComponentsInChildren<LimbScript>(true))
                 limb.enabled = false;
-
+        
         if (remoteBody != null && remoteBody.BodyAnimator != null)
             remoteBody.BodyAnimator.enabled = false;
-
-        if (remoteAvatar != null)
+        
+        if (remoteAvatar != null) 
             remoteAvatar.transform.SetParent(remoteAvatarParent, true);
-
+        
         remotePhysicsModeKnown = false;
         UpdateRemotePhysicsMode();
         targets.Clear();
@@ -907,7 +907,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
     {
         if (remoteBody == null || remoteBody.headTransform == null || remoteBody.curVehicle == null || remoteBody.curVehicle.mainPart == null || remoteBody.curVehicle.mainPart.rb == null)
             return;
-
+        
         var progress = Mathf.Clamp01((Time.unscaledTime - vehicleHeadStartedAt) / 0.10f);
         var relativeRotation = Mathf.LerpAngle(vehicleHeadFromRotation, remoteVehicleHeadRotation, progress);
         remoteBody.headTransform.rotation = Quaternion.Euler(0f, 0f, remoteBody.curVehicle.mainPart.transform.eulerAngles.z + relativeRotation);
@@ -919,14 +919,14 @@ internal class NetworkAvatarReplication : MonoBehaviour
         var rotation = pose.Rotation;
         if (remoteBody == null || remoteBody.curVehicle == null || remoteBody.curVehicle.mainPart == null || remoteBody.curVehicle.mainPart.rb == null)
             return;
-
+        
         var vehicle = remoteBody.curVehicle;
         var angle = vehicle.mainPart.transform.eulerAngles.z - sourceRootRotation;
         var target = KartPassengers.SeatPosition(vehicle, remoteBody) + (Vector2)(Quaternion.Euler(0f, 0f, angle) * (position - sourceRoot));
         var localPosition = vehicle.mainPart.transform.InverseTransformPoint(target);
         var localRotation = Mathf.DeltaAngle(vehicle.mainPart.transform.eulerAngles.z, vehicle.mainPart.transform.eulerAngles.z + Mathf.DeltaAngle(sourceRootRotation, rotation));
         var progress = Mathf.Clamp01((Time.unscaledTime - vehicleArmsStartedAt) / 0.02f);
-
+        
         vehicleArmsFromLocalPosition = Vector2.Lerp(vehicleArmsFromLocalPosition, vehicleArmsLocalPosition, progress);
         vehicleArmsFromLocalRotation = Mathf.LerpAngle(vehicleArmsFromLocalRotation, vehicleArmsLocalRotation, progress);
         vehicleArmsLocalPosition = localPosition;
@@ -937,7 +937,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
 
     private void ApplyVehicleArmsTarget()
     {
-        if (!hasVehicleArmsTarget || remoteBody == null || !remoteBody.inVehicle || remoteBody.Arms == null
+        if (!hasVehicleArmsTarget || remoteBody == null || !remoteBody.inVehicle || remoteBody.Arms == null 
             || remoteBody.curVehicle == null || remoteBody.curVehicle.mainPart == null || remoteBody.curVehicle.mainPart.rb == null)
             return;
 
@@ -955,7 +955,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
 
         var vehicle = remoteBody.curVehicle;
         var vehicleRotation = vehicle.mainPart.transform.eulerAngles.z;
-        var seatPosition = KartPassengers.SeatPosition(vehicle, remoteBody) - (Vector2) vehicle.mainPart.transform.right * 0.15f;
+        var seatPosition = KartPassengers.SeatPosition(vehicle, remoteBody) - (Vector2) vehicle.mainPart.transform.right * 0.15f; // оффсет так называемой попы (мне кажется я делаю что-то не так)
 
         foreach (var target in vehicleTailTransformTargets)
         {
@@ -1050,19 +1050,19 @@ internal class NetworkAvatarReplication : MonoBehaviour
         var direction = new Vector2(packet.DirectionX, packet.DirectionY);
         if (!IsFinite(origin.x) || !IsFinite(origin.y) || !IsFinite(direction.x) || !IsFinite(direction.y) || direction.sqrMagnitude < 0.01f)
             return;
-
+        
         var velvet = remoteBody.GetComponent<VelvetScript>();
         var prefab = velvet == null ? null : velvet.spawnPrefab;
         if (prefab == null) return;
         var visual = Instantiate(prefab, origin, Quaternion.identity);
-
+       
         var web = visual.GetComponent<WebScript>();
         if (web == null)
         {
             Destroy(visual);
             return;
         }
-
+        
         var speed = web.speed;
         var groundSprite = web.groundSprite;
         var bodySprite = web.bodySprite;
@@ -1165,11 +1165,11 @@ internal class NetworkAvatarReplication : MonoBehaviour
             Destroy(visual);
             return;
         }
-
+        
         var sound = Resources.Load<AudioClip>("Sounds/webSplat");
-        if (sound != null)
+        if (sound != null) 
             Sound.Play(sound, visual.transform.position);
-
+        
         Destroy(visual, 20f);
     }
 
@@ -1227,12 +1227,12 @@ internal class NetworkAvatarReplication : MonoBehaviour
             remoteTelekinesisSound.transform.position = new Vector2(packet.PositionX, packet.PositionY);
             remoteTelekinesisSound.volume = packet.Volume / 64f;
             remoteTelekinesisSound.pitch = packet.Pitch / 64f;
-
-            if (packet.Volume > 0 && !remoteTelekinesisSound.isPlaying)
+            
+            if (packet.Volume > 0 && !remoteTelekinesisSound.isPlaying) 
                 remoteTelekinesisSound.Play();
-            else if (packet.Volume == 0 && remoteTelekinesisSound.isPlaying)
+            else if (packet.Volume == 0 && remoteTelekinesisSound.isPlaying) 
                 remoteTelekinesisSound.Stop();
-
+            
             return;
         }
 
@@ -1260,21 +1260,21 @@ internal class NetworkAvatarReplication : MonoBehaviour
         var spreadSeed = packet.SpreadSeed;
         var exactDirections = packet.ExactDirections;
 
-        if (!IsFinite(origin.x) || !IsFinite(origin.y) || !IsFinite(direction.x) || !IsFinite(direction.y) || !IsFinite(up.x) || !IsFinite(up.y) || direction.sqrMagnitude < 0.01f || up.sqrMagnitude < 0.01f)
+        if (!IsFinite(origin.x) || !IsFinite(origin.y) || !IsFinite(direction.x) || !IsFinite(direction.y) || !IsFinite(up.x) || !IsFinite(up.y) || direction.sqrMagnitude < 0.01f || up.sqrMagnitude < 0.01f) 
             return;
-
+        
         direction.Normalize();
         up.Normalize();
-
+       
         var preset = WeaponPresetProvider.FindWeaponPreset(sprite);
         if (preset == null && remoteBody != null && remoteBody.weapon != null)
             preset = remoteBody.weapon.stats;
-
+       
         if (preset == null)
             return;
-
+        
         preset.fireSound.Let(s => Sound.Play(s, origin, false, false));
-
+        
         if (preset.muzzleFlash != null)
         {
             var flash = Instantiate(preset.muzzleFlash, origin, Quaternion.identity);
@@ -1381,7 +1381,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
             visual.name = "MP Projectile Visual";
             visual.transform.right = direction;
             BlackoutRule.MakeAlwaysBright(visual);
-
+          
             var rocket = visual.GetComponentInChildren<RocketProjectile>(true);
             if (rocket != null)
             {
@@ -1390,7 +1390,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
                 impactEffect = rocket.objOnDestroy;
                 explosionSound = rocket.sound;
             }
-
+           
             var grenade = visual.GetComponentInChildren<GrenadeScript>(true);
             if (grenade != null)
             {
@@ -1423,7 +1423,7 @@ internal class NetworkAvatarReplication : MonoBehaviour
             ExplosionSound = explosionSound,
             ExpiresAt = Time.unscaledTime + 5f
         });
-
+       
         if (ballisticGrenade)
             StartCoroutine(MoveRemoteGrenade(visual, direction * speed, grenadeGravityScale, ignoreRemoteAvatar));
         else

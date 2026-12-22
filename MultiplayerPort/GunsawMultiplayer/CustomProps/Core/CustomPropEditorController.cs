@@ -409,12 +409,12 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
             var payload = JsonUtility.FromJson<CustomPropPayload>(part.team);
             if (payload == null || string.IsNullOrEmpty(payload.uid))
                 return false;
-
+                
             var instance = ReadInstance(part);
             return instance != null && CustomPropRegistry.TryGet(instance.TypeId, out _);
         }
-        catch {
-            return false;
+        catch { 
+            return false; 
         }
     }
 
@@ -423,7 +423,7 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
         var instance = ReadInstance(part);
         if (instance == null)
             throw new InvalidOperationException("Invalid custom prop payload.");
-
+            
         var marker = existing == null ? null : existing.GetComponent<CustomPropMarker>();
         if (marker != null)
         {
@@ -440,7 +440,7 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
                 marker = replacement;
             }
         }
-
+     
         if (marker == null)
             marker = CreateMarker(instance);
         else
@@ -450,7 +450,7 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
             if (marker.Definition is ICustomPropAreaDefinition)
                 marker.GetComponent<SpriteRenderer>().size = instance.Size;
         }
-
+       
         marker.transform.position = instance.Position;
         marker.transform.rotation = Quaternion.Euler(0f, 0f, instance.Rotation);
         var component = marker.GetComponent<LevelPartGame>();
@@ -482,13 +482,13 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
     internal void ForgetReplicatedPart(LevelPartGame component)
     {
         var marker = component.GetComponent<CustomPropMarker>();
-        if (marker == null)
+        if (marker == null) 
             return;
-
+            
         markers.Remove(marker);
         instances.Remove(marker.Instance);
-
-        if (shownMarker == marker)
+        
+        if (shownMarker == marker) 
             shownMarker = null;
     }
 
@@ -888,7 +888,7 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
     {
         return size.x <= 1f ? 360f : Mathf.Clamp(size.x, 1f, 360f);
     }
-
+    
     internal void EnableRespawnTimeForWeapon()
     {
         if (editor == null || editor.forceXField == null) return;
@@ -898,10 +898,10 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
         levelPart.showForce = true;
         editor.forceXField.SetTextWithoutNotify(WeaponPropRespawnSystem.EditorTime(levelPart.part).ToString());
         SetEditable(editor.forceXField);
-
+       
         if (editor.forceYField != null)
             editor.forceYField.gameObject.SetActive(false);
-
+            
         if (editor.forceName != null)
             editor.forceName.text = "Respawn time";
     }
@@ -911,17 +911,17 @@ internal sealed partial class CustomPropEditorController : MonoBehaviour
         if (!LevelEditorReplication.CanEdit) return;
         if (editor == null || editor.forceXField == null)
             return;
-
+            
         var selected = selectedField == null ? null : selectedField.GetValue(editor) as GameObject;
         var levelPart = selected == null ? null : selected.GetComponent<LevelPartGame>();
-        if (!WeaponPropRespawnSystem.IsWeaponSpawn(levelPart))
+        if (!WeaponPropRespawnSystem.IsWeaponSpawn(levelPart)) 
             return;
-
+            
         float value;
-        if (float.TryParse(editor.forceXField.text, out value))
+        if (float.TryParse(editor.forceXField.text, out value)) 
             WeaponPropRespawnSystem.SetEditorTime(levelPart.part, value);
     }
-
+    
     private static bool IsColoredLamp(LevelPartGame levelPart)
     {
         return levelPart != null && levelPart.part != null &&

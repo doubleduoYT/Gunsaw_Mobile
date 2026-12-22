@@ -83,20 +83,20 @@ internal readonly struct DoorStatePacket : IGamePacket
     {
         var opCode = (DoorStateOpCode) reader.ReadByte();
         var sceneEpoch = reader.ReadInt32();
-
+        
         if (opCode == DoorStateOpCode.RequestSnapshot)
             return RequestSnapshot(sceneEpoch);
-
+       
         if (opCode != DoorStateOpCode.States)
             throw new InvalidDataException("Invalid door state opcode.");
-
+        
         var includesPositions = reader.ReadBoolean();
         var count = reader.ReadUInt16();
         var entrySize = sizeof(ulong) + sizeof(uint) + 2 + sizeof(float) * (includesPositions ? 5 : 2);
-
+        
         if (count > reader.Remaining / entrySize)
             throw new InvalidDataException("Truncated door states.");
-
+        
         var states = new DoorStateEntry[count];
         for (var index = 0; index < states.Length; index++)
         {

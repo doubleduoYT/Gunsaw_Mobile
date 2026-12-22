@@ -93,7 +93,7 @@ internal sealed class PropHuntRound
         changes[player] = now + cooldown;
         return true;
     }
-
+    
     internal bool Stun(ushort player, ushort target, float distance, float now, float cooldown = 30f)
     {
         if ((Phase != PropHuntPhase.Hiding && Phase != PropHuntPhase.Hunting) || Hunters.Contains(player) || !Alive.Contains(player) || !Hunters.Contains(target) || !Alive.Contains(target) ||
@@ -116,7 +116,7 @@ internal sealed class PropHuntRound
     {
         if (!enabled || Phase != PropHuntPhase.Hunting || !Hunters.Contains(sender) || !Alive.Contains(sender) || (locators.TryGetValue(sender, out var ready) && now < ready))
             return false;
-
+            
         locators[sender] = now + cooldown;
         return true;
     }

@@ -24,7 +24,7 @@ internal readonly struct EditorCommitPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.EditorCommit;
-
+    
     public DeliverySettings Settings => new(true, false, false, true);
 
     public void Write(ref PacketWriter writer)
@@ -51,10 +51,10 @@ internal readonly struct EditorCommitPacket : IGamePacket
         var checksum = EditorPacketData.ReadChecksum(ref reader);
         var environment = EditorPacketData.ReadOptionalEnvironment(ref reader);
         var changes = EditorPacketData.ReadChanges(ref reader);
-
+        
         if (revision == 0 || changes.Any(change => change.Version != revision))
             throw new InvalidDataException("Invalid editor commit version.");
-
+        
         return new EditorCommitPacket(epoch, session, revision, request, author, allowedEditors, checksum, environment, changes);
     }
 }

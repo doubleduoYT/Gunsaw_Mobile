@@ -17,7 +17,7 @@ internal readonly struct PlayerWoundPacket : IGamePacket
     private readonly float HitKnockbackY;
     private readonly bool HasPlayerSource;
     private readonly ushort SourcePeerId;
-
+    
     internal PlayerWoundPacket(
         PacketType packetType,
         short limbIndex,
@@ -65,12 +65,12 @@ internal readonly struct PlayerWoundPacket : IGamePacket
         writer.WriteSingle(0f);
         writer.WriteBoolean(false);
         writer.WriteByte((byte)PlayerDamageEffect.Wound);
-
+        
         writer.WriteBoolean(HasPlayerSource);
         writer.WriteUInt16(SourcePeerId);
         writer.WriteBinaryString("");
         writer.WriteBinaryString("");
-
+        
         writer.WriteInt16(LimbIndex);
         writer.WriteSingle(LocalPointX);
         writer.WriteSingle(LocalPointY);

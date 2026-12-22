@@ -5,6 +5,14 @@ using Mono.Cecil;
 
 namespace HGSoft.GunsawWeaver
 {
+    /// <summary>
+    /// Rebuilds type/method/field references taken from a MonoMod DMD module so that
+    /// they are valid inside the target module:
+    ///  * anything that lives in the target assembly resolves to its local definition
+    ///    (never a self assembly reference),
+    ///  * everything else becomes a plain reference scoped to an AssemblyNameReference
+    ///    of the target module, with correct value-type flags.
+    /// </summary>
     internal sealed class Retargeter
     {
         private readonly ModuleDefinition target;
@@ -38,6 +46,7 @@ namespace HGSoft.GunsawWeaver
             return string.IsNullOrEmpty(t.Namespace) ? t.Name : t.Namespace + "." + t.Name;
         }
 
+        // ------------------------------------------------------------------ types
         public TypeReference Type(TypeReference t)
         {
             if (t == null) return null;
@@ -90,6 +99,7 @@ namespace HGSoft.GunsawWeaver
                 return def;
             }
 
+            // primitive / corlib types: let Cecil use the target's own corlib reference
             if (IsCorlib(asm) && TryTypeSystem(full, out var prim)) return prim;
 
             var ext = ResolveExternal(asm, full);
@@ -111,6 +121,8 @@ namespace HGSoft.GunsawWeaver
             return result;
         }
 
+        // Cecil 0.10 only exposes the (position, kind, module) constructor internally;
+        // signatures encode generic parameters purely by position (!N / !!N).
         private static readonly System.Reflection.ConstructorInfo GpCtor =
             typeof(GenericParameter).GetConstructor(
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
@@ -164,6 +176,7 @@ namespace HGSoft.GunsawWeaver
                 def = a?.MainModule.GetType(full);
                 if (def == null && a != null)
                 {
+                    // type forwarded (netstandard facades)
                     foreach (var et in a.MainModule.ExportedTypes)
                         if (et.FullName == full.Replace('/', '+') || et.FullName == full)
                         {
@@ -179,6 +192,7 @@ namespace HGSoft.GunsawWeaver
 
         private AssemblyNameReference AssemblyRef(string asm, TypeDefinition resolved)
         {
+            // prefer the assembly that actually defines the type (follows forwarders)
             string realName = resolved?.Module?.Assembly?.Name?.Name ?? asm;
             if (IsCorlib(realName)) realName = CorlibName();
             ForeignAssembliesUsed.Add(realName);
@@ -204,6 +218,7 @@ namespace HGSoft.GunsawWeaver
             return c?.Name ?? "mscorlib";
         }
 
+        // ---------------------------------------------------------------- methods
         public MethodReference Method(MethodReference m)
         {
             if (m is GenericInstanceMethod gim)
@@ -262,6 +277,7 @@ namespace HGSoft.GunsawWeaver
                                      "(" + string.Join(",", m.Parameters.Select(p => p.ParameterType.FullName)) + ")");
         }
 
+        /// <summary>Signature comparison by normalized full name (scope-independent).</summary>
         public static bool SameSig(TypeReference a, TypeReference b) => Norm(a) == Norm(b);
 
         private static string Norm(TypeReference t)
@@ -281,6 +297,7 @@ namespace HGSoft.GunsawWeaver
             return CecilFullName(t);
         }
 
+        // ----------------------------------------------------------------- fields
         public FieldReference Field(FieldReference f)
         {
             var decl = Type(f.DeclaringType);

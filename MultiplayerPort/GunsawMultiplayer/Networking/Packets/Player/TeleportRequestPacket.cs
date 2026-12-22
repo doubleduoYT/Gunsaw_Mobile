@@ -8,7 +8,7 @@ internal readonly struct TeleportRequestPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.TeleportRequest;
-
+    
     public DeliverySettings Settings => DeliverySettings.Default;
 
     public void Write(ref PacketWriter writer) => writer.WriteUInt16(TargetPeerId);

@@ -59,7 +59,7 @@ internal static class HeadlessPresentation
     }
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => DisableScenePresentation();
-
+    
     private static void DisableScenePresentation()
     {
         var rainScripts = UnityEngine.Object.FindObjectsOfType<RainScript2D>(true);

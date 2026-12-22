@@ -185,13 +185,13 @@ internal sealed class PaperNoteMenu : MonoBehaviour, IPointerClickHandler
         var follow = content.anchoredPosition.y >= bottom - 2;
         text.maxVisibleCharacters = visible;
         var height = viewportHeight;
-
+       
         if (visible > 0)
         {
             var line = text.textInfo.characterInfo[visible - 1].lineNumber;
             height = Mathf.Max(height, text.textInfo.lineInfo[0].ascender - text.textInfo.lineInfo[line].descender + 12f);
         }
-
+        
         if (height != previousHeight)
         {
             content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);

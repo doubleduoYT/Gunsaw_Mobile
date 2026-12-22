@@ -17,7 +17,8 @@ internal sealed class MedicalStationPropDefinition : CustomPropDefinition<Medica
     public override string Description => "Fully heals and extinguishes a player. One time use 1 - on, 0 - off; cooldown in seconds";
     public override CustomPropCategory EditorCategory => CustomPropCategory.Misc;
     public override Sprite Icon => EmbeddedSpriteLoader.Load("GunsawMultiplayer.CustomProps.Assets.medical-station.png", 28f, new Vector2(0.5f, 0.5f));
-
+  
+    // it needs something like Supress
     public override CustomPropField[] Fields => fields ??= new[]
     {
         IntegerChoice("One time use", "0 - off, 1 - on", value => value.oneTimeUse, (value, number) => value.oneTimeUse = Mathf.Clamp(number, 0, 1), "Off", "On"),
@@ -45,7 +46,7 @@ internal sealed class MedicalStationRuntime : StationRuntime
         new Keyframe(1.5f, 0.06365712f, 0f, 0f),
         new Keyframe(3.0833333f, 0.072244465f, 0.013296533f, 0.013296533f),
         new Keyframe(4.0833335f, 1f, 0f, 0f));
-
+   
     private bool animating;
     private float usedAt;
     private Transform screen;
@@ -117,13 +118,13 @@ internal sealed class MedicalStationRuntime : StationRuntime
             body.burnIntensity = 0f;
             body.shockTime = 0f;
             body.fireImmunityTime = Mathf.Max(body.fireImmunityTime, 5f);
-
+           
             foreach (var limb in body.limbs)
                 if (limb != null)
                 {
                     if (!limb.dismembered && limb.passer != null && limb.passer.relevantDismember != null)
                         limb.passer.relevantDismember.currentDamage = 0f;
-
+                    
                     foreach (var fire in limb.GetComponentsInChildren<FireScript>())
                     {
                         fire.canIgnite = false;
@@ -132,9 +133,9 @@ internal sealed class MedicalStationRuntime : StationRuntime
                     }
                 }
         }
-
+        
         recipient = body;
-
+        
         if (body != null)
         {
             if (tubeMaterial == null)
@@ -144,7 +145,7 @@ internal sealed class MedicalStationRuntime : StationRuntime
                 airLine = CreateTube("Air Line", Color.white);
             }
         }
-
+        
         if (EmbeddedAudioLoader.MedicalStationSound != null)
             Sound.Play(EmbeddedAudioLoader.MedicalStationSound, transform.position, false, false);
     }

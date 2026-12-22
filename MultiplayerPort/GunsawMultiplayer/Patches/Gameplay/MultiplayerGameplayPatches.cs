@@ -21,7 +21,7 @@ internal static class BloodPropCreationPatch
     internal static void Postfix(GameObject __instance)
     {
         LevelCleanupSystem.Register(__instance);
-        if (BlackoutRule.IsApplied)
+        if (BlackoutRule.IsApplied) 
             BlackoutRule.RegisterBloodProp(__instance);
     }
 }
@@ -149,7 +149,7 @@ internal static class ClientCrystalTongueRemotePlayerPatch
         var second = (maximum - origin) / direction;
         if (first > second)
             (first, second) = (second, first);
-
+        
         enter = Mathf.Max(enter, first);
         exit = Mathf.Min(exit, second);
         return enter <= exit && exit >= 0f;
@@ -267,6 +267,15 @@ internal static class MultiplayerGameManagerFocusPatch
         LoadDistanceSystem.Apply();
     }
 
+    /*
+    [Harmony dif]
+    --- GameManager.Update
+    +++ GameManager.Update (patched)
+    @@
+    - gameObject.SetActive(requested)
+    + MultiplayerGameManagerFocusPatch.SetAiActive(gameObject, requested)
+    (first two calls)
+    */
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -320,7 +329,7 @@ internal static class MultiplayerClientMainMenuPatch
             GunsawMultiplayerPlugin.Instance?.EndLocalLevelEditing();
             return;
         }
-
+        
         if (!MultiplayerSession.IsConnected || MultiplayerSession.IsHosting) return;
         GunsawMultiplayerPlugin.Instance?.LeaveLobby();
     }
@@ -554,11 +563,19 @@ internal static class MultiplayerNpcOnScreenPatch
 [HarmonyPatch(typeof(LimbScript), "OnWillRenderObject")]
 internal static class MultiplayerLimbAnimationPatch
 {
+    /*
+    [Harmony dif]
+    --- LimbScript.OnWillRenderObject
+    +++ LimbScript.OnWillRenderObject (patched)
+    @@
+    - Application.isFocused
+    + MultiplayerLimbAnimationPatch.AllowAnimation()
+    */
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var original = AccessTools.PropertyGetter(typeof(Application), nameof(Application.isFocused));
         var replacement = AccessTools.Method(typeof(MultiplayerLimbAnimationPatch), nameof(AllowAnimation));
-
+        
         foreach (var i in instructions)
         {
             if (i.Calls(original))
@@ -773,10 +790,10 @@ internal static class ClientCrateDamagePatch
     {
         __state = null;
         if (!MultiplayerSession.IsInLobby) return true;
-
+        
         if (GunsawMultiplayerPlugin.World != null &&
             GunsawMultiplayerPlugin.World.TryProtectNetworkCrateDebrisDamage(__instance, dmg)) return false;
-
+        
         if (MultiplayerSession.IsHost)
         {
             if (__instance != null && __instance.breakType == CrateScript.BreakType.None &&
@@ -826,12 +843,12 @@ internal static class HostDroppedWeaponRegistrationPatch
 {
     private static void Postfix(DroppedWeapon __instance)
     {
-        if (__instance != null)
+        if (__instance != null) 
             BlackoutRule.ApplyToObject(__instance.gameObject);
-
+        
         if (DroppedWeaponCleanupSystem.DropDepth > 0)
             DroppedWeaponCleanupSystem.Register(__instance);
-
+        
         if (MultiplayerSession.IsConnected && MultiplayerSession.IsHost)
             WorldReplication.Instance.weapons.RegisterDroppedWeapon(__instance);
     }
@@ -859,9 +876,9 @@ internal static class MultiplayerWorldButtonPatch
 
     private static void Postfix(ButtonScript __instance)
     {
-        if (MultiplayerSession.IsConnected && MultiplayerSession.IsHost && __instance != null && __instance.activateOnce)
+        if (MultiplayerSession.IsConnected && MultiplayerSession.IsHost && __instance != null && __instance.activateOnce) 
             return;
-
+        
         GunsawMultiplayerPlugin.World?.NotifyButtonActivated(__instance);
     }
 }
@@ -873,7 +890,7 @@ internal static class MultiplayerOneTimeButtonPatch
     {
         if (!MultiplayerSession.IsConnected || !MultiplayerSession.IsHost || __instance == null || !__instance.activateOnce)
             return true;
-
+            
         return !OneTimeButtonReactivation.TryHandleActivation(__instance);
     }
 }
@@ -886,17 +903,17 @@ internal static class ClientNpcDamagePatch
         __state = NetworkAvatarManager.BeginTargetScreenEffect(__instance);
         if (PropHuntVitals.BlockHunterDamage(__instance))
             return false;
-
+            
         if (KartPassengers.IsProtectedPassenger(__instance))
             return false;
-
+        
         NetworkAvatarManager.RecordLocalShotDamage(__instance);
         NetworkAvatarManager.RecordDamageSource(__instance);
         NetworkAvatarManager.TryCreateLocalKillBloodSplat(__instance);
-
+        
         if (NetworkAvatarManager.HandleHostRemoteDamaged(__instance, isCrit))
             return false;
-
+        
         return !NpcReplication.HandleClientDamaged(__instance, isCrit);
     }
 
@@ -914,7 +931,7 @@ internal static class ClientNpcDeathPatch
     {
         if (PropHuntVitals.BlockHunterDamage(__instance))
             return false;
-
+            
         NetworkAvatarManager.CaptureDeathCause(__instance);
         if (MultiplayerSession.IsInLobby && __instance != null && __instance.isPlayer)
             __instance.dropWeapon = false;
@@ -930,13 +947,13 @@ internal static class ClientNpcDeathPatch
     {
         if (PropHuntSystem.IsProtectedHunter(__instance))
             return;
-
+            
         var localPlayer = PlayerScript.player;
         if (localPlayer != null && localPlayer.bodyScript == __instance)
             LogicTickService.ObservePlayerLifecycle(MultiplayerSession.LocalPeerId, __instance);
         if (MultiplayerSession.IsInLobby && __instance != null && __instance.isPlayer && localPlayer != null && localPlayer.bodyScript == __instance)
             __instance.DropAllWeapons();
-
+        
         GunGameRule.RecordDeath(__instance);
         NetworkAvatarManager.EndNpcKillScreenEffect(__instance);
         Announce(__instance);
@@ -1099,6 +1116,21 @@ internal static class DuneEatPatch
     private static System.Reflection.MethodBase TargetMethod() =>
         AccessTools.EnumeratorMoveNext(AccessTools.Method(typeof(AnglerScript), nameof(AnglerScript.Eat)));
 
+    /*
+    [Harmony dif]
+    --- AnglerScript.Eat
+    +++ AnglerScript.Eat (patched)
+    @@
+    - DismemberManager[] componentsInChildren = bod.GetComponentsInChildren<DismemberManager>();
+    + DismemberManager[] componentsInChildren = DuneEatReplication.YummyParts(bod);
+    @@
+    - componentsInChildren[0].currentDamage = 1E+12f;
+    + if (!DuneEatReplication.TryBite(componentsInChildren[0], 1E+12f, this, bod))
+    +     yield break;
+    @@
+    - body.health = Mathf.Clamp(body.health, 0f, 100f);
+    + body.health = Mathf.Clamp(body.health, 0f, body.maxHealth);
+    */
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,
         System.Reflection.MethodBase __originalMethod)
     {
@@ -1228,7 +1260,7 @@ internal static class ClientDroppedWeaponAmmoPatch
             return false;
 
         var player = PlayerScript.player;
-
+        
         if (player == null || player.bodyScript != body)
             return false;
 
@@ -1277,6 +1309,17 @@ internal static class ClientDroppedWeaponAmmoPatch
 [HarmonyPatch(typeof(SpecialTrigger), "Activate")]
 internal static class SpecialTriggerActivatePatch
 {
+    /*
+    [Harmony dif]
+    --- SpecialTrigger.Activate
+    +++ SpecialTrigger.Activate (patched)
+    @@
+      GameManager.main.EnableAllAis();
+    + NetworkAvatarManager.BroadcastDeathByTrigger(text);
+    @@ second EnableAllAis call
+      GameManager.main.EnableAllAis();
+    + NetworkAvatarManager.BroadcastHalfControlByTrigger(text, number);
+    */
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -1341,7 +1384,7 @@ internal static class MultiplayerWeaponShotPatch
     private static bool Prefix(WeaponScript __instance, out NetworkAvatarManager.ShotState __state)
     {
         __state = NetworkAvatarManager.BeginWeaponShot(__instance);
-        return !MultiplayerSession.IsConnected || MultiplayerSession.IsHost || __instance == null
+        return !MultiplayerSession.IsConnected || MultiplayerSession.IsHost || __instance == null 
                || (__instance.GetComponentInParent<NpcNetworkReplica>() == null && !NpcReplication.IsClientProxy(__instance.body));
     }
 
@@ -1350,7 +1393,19 @@ internal static class MultiplayerWeaponShotPatch
         NetworkAvatarManager.CompleteWeaponShot(__state, __exception == null);
         return __exception;
     }
-
+    
+    /*
+    [Harmony dif]
+    --- WeaponScript.Shoot
+    +++ WeaponScript.Shoot (patched)
+    @@
+    - rigidbody.AddForceAtPosition(force, position, mode)
+    + NetworkAvatarManager.AddForceAtPositionWithPropAuthority(rigidbody, force, position, mode)
+    - Sound.Play(...)
+    + NetworkAvatarManager.PlayPlayerActionSound(...)
+    @@ lamp destruction
+    + WorldReplication.NotifyShotLamp(raycastHit2D2);
+    */
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -1408,6 +1463,16 @@ internal static class MultiplayerPlayerKickDelayedPatch
         return __exception;
     }
 
+    /*
+    [Harmony dif]
+    --- BodyScript.KickDelayed
+    +++ BodyScript.KickDelayed (patched)
+    @@
+    - rigidbody.AddForce(force, mode)
+    + NetworkAvatarManager.AddForceWithPropAuthority(rigidbody, force, mode)
+    - Sound.Play(...)
+    + NetworkAvatarManager.PlayPlayerActionSound(...)
+    */
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -1507,7 +1572,17 @@ internal static class MultiplayerPlayerKickPatch
         NetworkAvatarManager.EndPlayerSound(__instance);
         return __exception;
     }
-
+    
+    /*
+    [Harmony dif]
+    --- BodyScript.Kick
+    +++ BodyScript.Kick (patched)
+    @@
+    - rigidbody.AddForce(force, mode)
+    + NetworkAvatarManager.AddForceWithPropAuthority(rigidbody, force, mode)
+    - Sound.Play(...)
+    + NetworkAvatarManager.PlayPlayerActionSound(...)
+    */
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -1544,23 +1619,31 @@ internal static class MultiplayerPlayerKickPatch
 [HarmonyPatch(typeof(AIScript), "FixedUpdate")]
 internal static class MultiplayerNpcTargetPatch
 {
+    /*
+    [Harmony dif]
+    --- AIScript.FixedUpdate
+    +++ AIScript.FixedUpdate (patched)
+    @@
+    - left.team != right.team
+    + NetworkAvatarManager.NpcTeamsDiffer(left, right)
+    */
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var original = AccessTools.Field(typeof(BodyScript), nameof(BodyScript.team));
         var inequalityOp = AccessTools.Method(typeof(string), "op_Inequality");
         var replacement = AccessTools.Method(typeof(NetworkAvatarManager), nameof(NetworkAvatarManager.NpcTeamsDiffer));
-
+        
         foreach (var i in instructions)
         {
             if (i.LoadsField(original))
             {
-                i.opcode = OpCodes.Nop;
+                i.opcode = OpCodes.Nop; // nop
                 i.operand = null;
             }
-            else if (i.Calls(inequalityOp))
+            else if (i.Calls(inequalityOp)) 
                 i.operand = replacement;
-
+            
             yield return i;
         }
     }
@@ -1646,11 +1729,19 @@ internal static class MultiplayerRocketUpdatePatch
 [HarmonyPatch(typeof(ExplosionHandler), "CreateExplosion")]
 internal static class MultiplayerExplosionPatch
 {
+    /*
+    [Harmony dif]
+    --- ExplosionHandler.CreateExplosion
+    +++ ExplosionHandler.CreateExplosion (patched)
+    @@
+    - Physics2D.OverlapCircleAll(point, radius)
+    + NetworkAvatarManager.ExcludeHostFromExplosion(Physics2D.OverlapCircleAll(point, radius))
+    */
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var original = AccessTools.Method(typeof(Physics2D), nameof(Physics2D.OverlapCircleAll), new[] { typeof(Vector2), typeof(float) });
         var replacement = AccessTools.Method(typeof(NetworkAvatarManager), nameof(NetworkAvatarManager.ExcludeHostFromExplosion));
-
+        
         foreach (var i in instructions)
         {
             yield return i;
@@ -1663,7 +1754,7 @@ internal static class MultiplayerExplosionPatch
     {
         var projectile = NetworkAvatarManager.ResolveExplosionProjectile(explosionObj);
         if (MultiplayerSession.IsInLobby && projectile != null && (projectile.GetComponentInChildren<RocketProjectile>(true) != null || projectile.GetComponentInChildren<GrenadeScript>(true) != null))
-             damage *= 2f;
+             damage *= 2f; // Not vanilla but fun
         if (NetworkAvatarManager.ShouldSuppressClientProjectileFires(projectile)) fireAmount = 0;
         __state = NetworkAvatarManager.BeginProjectileExplosion(projectile);
         NetworkAvatarManager.ReplicateProjectileImpact(projectile, pos);

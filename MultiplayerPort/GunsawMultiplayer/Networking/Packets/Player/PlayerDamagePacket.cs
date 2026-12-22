@@ -28,7 +28,7 @@ internal readonly struct PlayerDamagePacket : IGamePacket
     internal readonly bool IsRozaShot;
     internal readonly float HitKnockbackX;
     internal readonly float HitKnockbackY;
-
+    
     private PlayerDamagePacket(float amount, bool critical, PlayerDamageEffect effect, bool hasPlayerSource = false,
         ushort sourcePeerId = 0,
         short limbIndex = 0,

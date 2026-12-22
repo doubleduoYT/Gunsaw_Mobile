@@ -67,7 +67,7 @@ internal readonly struct WorldInteractionPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.WorldInteraction;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)
@@ -115,7 +115,7 @@ internal readonly struct WorldInteractionPacket : IGamePacket
                 writer.WriteSingle(Damage);
                 return;
             case InteractionType.LampBreak:
-                writer.WriteSingle(PositionX);
+                writer.WriteSingle(PositionX); 
                 writer.WriteSingle(PositionY);
                 return;
             case InteractionType.WorldHistoryRequest:
@@ -198,7 +198,7 @@ internal readonly struct WorldInteractionPacket : IGamePacket
                     sceneEpoch: controlledEpoch, pickupRequestId: controlledRequest);
             case InteractionType.WeaponAmmoGet: return new WorldInteractionPacket(InteractionType.WeaponAmmoGet, targetId, reader.ReadInt32(), reader.ReadUInt64(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadSingle(), reader.ReadSingle());
             case InteractionType.WeaponDrop: return new WorldInteractionPacket(InteractionType.WeaponDrop, 0UL, reader.ReadInt32(), reader.ReadUInt64(), reader.ReadInt32(), reader.ReadBoolean() ? false : false, reader.ReadSingle(), reader.ReadSingle());
-
+            
             default: throw new InvalidDataException("Unknown world interaction operation.");
         }
     }

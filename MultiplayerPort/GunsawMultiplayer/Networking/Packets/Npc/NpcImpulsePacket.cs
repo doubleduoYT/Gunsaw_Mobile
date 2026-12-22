@@ -18,7 +18,7 @@ internal readonly struct NpcImpulsePacket : IGamePacket
     }
 
     public PacketType Type => PacketType.NpcImpulse;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

@@ -63,18 +63,18 @@ internal sealed class WorldDoorReplication
         {
             if (!MultiplayerSession.IsSnapshotEpochCurrent(packet.SceneEpoch))
                 continue;
-
+           
             if (MultiplayerSession.IsHost)
             {
                 if (packet.OpCode == DoorStateOpCode.RequestSnapshot)
                     SendDoorStateSnapshot(peerId);
-
+                
                 continue;
             }
-
+            
             if (packet.OpCode != DoorStateOpCode.States)
                 continue;
-
+            
             foreach (var state in packet.States)
                 ApplyDoorState(state, packet.IncludesPositions);
         }
@@ -91,17 +91,17 @@ internal sealed class WorldDoorReplication
             var target = DoorTarget(door);
             var moving = IsDoorMoving(door, target);
             hostDoorStates.TryGetValue(pair.Key, out var previous);
-
+            
             if (previous != null && previous.Target == door.followingFirstPoint && previous.Moving == moving)
                 continue;
-
+            
             if (previous == null) hostDoorStates[pair.Key] = previous = new HostDoorState();
             previous.Target = door.followingFirstPoint;
             previous.Moving = moving;
             previous.Revision++;
             changed.Add(new DoorStateEntry(WorldReplication.Instance.WireId(pair.Key), previous.Revision, door.followingFirstPoint, moving, target.x, target.y));
         }
-
+        
         if (changed.Count > 0)
             MultiplayerSession.Send(DoorStatePacket.StatesUpdate(MultiplayerSession.SnapshotEpoch, false, [.. changed]));
     }
@@ -114,7 +114,7 @@ internal sealed class WorldDoorReplication
             var door = pair.Value;
             if (door == null)
                 continue;
-
+            
             if (!hostDoorStates.TryGetValue(pair.Key, out var state))
                 hostDoorStates[pair.Key] = state = new HostDoorState();
             state.Revision++;
@@ -131,10 +131,10 @@ internal sealed class WorldDoorReplication
         var hadState = clientDoorRevisions.TryGetValue(id, out var previousRevision);
         if (hadState && state.Revision != previousRevision && unchecked(state.Revision - previousRevision) >= 0x80000000u)
             return;
-
+        
         if (!replicatedDoors.TryGetValue(id, out var door) || door == null)
             return;
-
+        
         clientDoorRevisions[id] = state.Revision;
         clientDoorTargets[id] = state.FollowingFirstPoint;
         clientDoorMoving.TryGetValue(id, out var wasMoving);
@@ -142,7 +142,7 @@ internal sealed class WorldDoorReplication
         clientDoorTargetPositions[id] = new Vector2(state.TargetX, state.TargetY);
         door.followingFirstPoint = state.FollowingFirstPoint;
         var source = door.GetComponent<AudioSource>();
-
+        
         if (includesPosition && source != null)
         {
             if (state.IsMoving)
@@ -150,10 +150,10 @@ internal sealed class WorldDoorReplication
                 if (!source.isPlaying && source.clip != null)
                     source.Play();
             }
-            else
+            else 
                 source.Stop();
         }
-
+        
         if (!includesPosition && wasMoving != state.IsMoving)
         {
             if (state.IsMoving)
@@ -164,14 +164,14 @@ internal sealed class WorldDoorReplication
                 door.endSound.Let(it => Sound.Play(it, door.transform.position, false, false, door.transform));
             }
         }
-
+        
         if (!includesPosition || (hadState && state.IsMoving))
             return;
-
+        
         var body = door.GetComponent<Rigidbody2D>();
         if (body == null)
             return;
-
+        
         body.position = new Vector2(state.PositionX, state.PositionY);
         body.rotation = state.Rotation;
         body.velocity = Vector2.zero;
@@ -185,14 +185,14 @@ internal sealed class WorldDoorReplication
         {
             if (!replicatedDoors.TryGetValue(pair.Key, out var door) || door == null)
                 continue;
-
+            
             var body = door.GetComponent<Rigidbody2D>();
             if (!clientDoorTargetPositions.TryGetValue(pair.Key, out var target) || body == null || door.speed <= 0f)
                 continue;
-
+            
             var next = Vector2.MoveTowards(body.position, target, door.speed * Time.fixedDeltaTime);
             body.velocity = (next - body.position) / Time.fixedDeltaTime;
-
+         
             if ((next - target).sqrMagnitude <= 0.0001f)
             {
                 body.angularVelocity = 0f;
@@ -205,7 +205,7 @@ internal sealed class WorldDoorReplication
     {
         if (door == null)
             return false;
-
+        
         return Vector2.Distance(door.transform.position, target) >= door.speed * 0.05f;
     }
 
@@ -220,19 +220,19 @@ internal sealed class WorldDoorReplication
         id = 0;
         offset = Vector2.zero;
         grounded = false;
-
+        
         if (referencePlayer != body)
         {
             referencePlayer = body;
             playerReference = null;
         }
-
+        
         if (body == null || body.inVehicle)
         {
             playerReference = null;
             return;
         }
-
+        
         var support = PlayerSupport(body, body.coll, ref grounded);
         if (support == null && (body.coll == null || !body.coll.enabled) && body.limbs != null)
         {
@@ -249,10 +249,10 @@ internal sealed class WorldDoorReplication
             playerReference = support;
             referenceContactAt = Time.unscaledTime;
         }
-
+        
         if (playerReference == null || Time.unscaledTime - referenceContactAt > 0.5f)
             return;
-
+        
         var door = playerReference.GetComponent<DoorScript>();
         if (door != null && replicatedDoorIds.TryGetValue(door, out var doorId))
             id = WorldReplication.Instance.WireId(doorId);

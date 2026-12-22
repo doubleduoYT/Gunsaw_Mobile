@@ -7,6 +7,15 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/// <summary>
+/// HGSoft Gunsaw Mobile: touch buttons for the multiplayer keys. They drive the same keys through
+/// HGInput's virtual keys (or call the HUD directly), so the mod's code paths stay unchanged.
+///  - CHAT is a toggle and is available everywhere while in a lobby (level select / MP menu, level
+///    editor, lobby window open). It opens the chat panel only; the keyboard appears when the text
+///    field is tapped.
+///  - PLAYERS is a toggle (holding it got cut short when the player list appeared over the button).
+///  - MARK / LAMP / SPRAY / CARRY / WHINE are gameplay-only.
+/// </summary>
 internal sealed class HGMobileMultiplayerControls : MonoBehaviour
 {
     private enum Kind { Chat, Players, Pulse, Hold }
@@ -35,7 +44,7 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
     private bool lastKorean;
     private Canvas canvas;
     private int sceneHandle = int.MinValue;
-    private RectTransform avoidRect;
+    private RectTransform avoidRect;          // level editor PLAYTEST button (top centre)
     private readonly Vector3[] corners = new Vector3[4];
 
     internal static void Install(GameObject host)
@@ -50,7 +59,7 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
         DontDestroyOnLoad(root);
         canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 520;
+        canvas.sortingOrder = 520; // above the MP lobby window (500) so CHAT works there; below the chat (max)
         var scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -75,8 +84,9 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
         Add("MARK", "표시", Kind.Pulse, Controls.TOGGLE_PLAYER_MARKERS, KeyCode.None, true);
         Add("LAMP", "헤드램프", Kind.Pulse, Controls.TOGGLE_HEADLAMP, KeyCode.None, true);
         Add("SPRAY", "스프레이", Kind.Pulse, Controls.GRAFFITI, KeyCode.None, true);
-        Add("CARRY", "업기", Kind.Pulse, -1, KeyCode.C, true);
+        Add("CARRY", "업기", Kind.Pulse, -1, KeyCode.C, true); // PlayerCarrySystem: C
         Add("WHINE", "신음", Kind.Pulse, Controls.PAIN_SOUND, KeyCode.None, true);
+        // emote wheel: hold to open, drag the aim to pick, release to play (a quick tap replays the last one)
         Add("EMOTE", "감정표현", Kind.Hold, Controls.EMOTES, KeyCode.None, true);
         ApplyLanguage(true);
     }
@@ -153,7 +163,7 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
     private void Update()
     {
         if (root == null) return;
-        bool plaza = MultiplayerHud.InPlazaChat;
+        bool plaza = MultiplayerHud.InPlazaChat; // HG Plaza: CHAT and PLAYERS only
         bool inLobby = MultiplayerSession.IsInLobby || plaza;
         if (root.activeSelf != inLobby)
         {
@@ -175,11 +185,14 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
         entries[0].image.color = chatOpen ? Active : Idle;
         entries[1].image.color = playersShown ? Active : Idle;
         if ((chatOpen || MultiplayerLobbyUi.IsOpenInGame) && playersShown) SetPlayersShown(false);
+        // a focus loss releases every virtual key: re-hold the player list key if it is still toggled on
         if (playersShown && !HGInput.IsVirtualKeyHeld(Controls.keys[Controls.SEE_PLAYER])) SetPlayersShown(true);
         if (group != null) group.alpha = PlayerScript.player == null || PlayerScript.player.canvasVisible ? 1f : 0.35f;
         ApplyLanguage(false);
     }
 
+    // The level editor's PLAYTEST button sits at the top centre, where the bar is: move the bar
+    // just below it there (measured, since the editor canvas scales differently).
     private void KeepClearOfSceneButtons()
     {
         Scene scene = SceneManager.GetActiveScene();
@@ -193,7 +206,7 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
         float top = 14f;
         if (avoidRect != null && avoidRect.gameObject.activeInHierarchy && canvas != null && canvas.scaleFactor > 0f)
         {
-            avoidRect.GetWorldCorners(corners);
+            avoidRect.GetWorldCorners(corners); // screen pixels for an overlay canvas
             float bottom = Mathf.Min(corners[0].y, corners[1].y);
             top = Mathf.Max(top, (Screen.height - bottom) / canvas.scaleFactor + 10f);
         }
@@ -213,6 +226,12 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
         if (root != null) Destroy(root);
     }
 
+    /// <summary>
+    /// The chat field submits on the hardware Return key on PC. On a phone the message
+    /// is sent when the soft keyboard's Enter key is pressed: the field accepts newlines
+    /// (so Android shows an Enter key instead of "Done"), and the newline it types is the
+    /// send trigger. Back / cancel only hides the keyboard; the CHAT button closes the chat.
+    /// </summary>
     internal static void WireSoftKeyboard(TMP_InputField field)
     {
         if (field == null) return;
@@ -224,6 +243,7 @@ internal sealed class HGMobileMultiplayerControls : MonoBehaviour
             if (hud == null || !hud.ChatOpen || string.IsNullOrEmpty(value)) return;
             int enter = value.IndexOfAny(new[] { '\n', '\r' });
             if (enter < 0) return;
+            // everything typed before Enter is the message; drop the newline itself
             hud.ChatInput = value.Substring(0, enter).Replace("\r", "").Replace("\n", "");
             field.SetTextWithoutNotify(hud.ChatInput);
             hud.Submit();

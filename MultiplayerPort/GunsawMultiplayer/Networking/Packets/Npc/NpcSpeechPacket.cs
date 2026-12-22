@@ -14,7 +14,7 @@ internal readonly struct NpcSpeechPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.NpcSpeech;
-
+    
     public DeliverySettings Settings => DeliverySettings.Default;
 
     public void Write(ref PacketWriter writer)

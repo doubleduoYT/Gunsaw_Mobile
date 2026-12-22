@@ -12,6 +12,14 @@ using MonoMod.Utils;
 
 namespace HGSoft.GunsawWeaver
 {
+    /// <summary>
+    /// GunsawWeaver --managed DIR --mod MOD.dll --out DIR [--harmony-id ID] [--report FILE]
+    /// GunsawWeaver --dump-refs MOD.dll --out FILE
+    ///
+    /// DIR must contain the *player* Assembly-CSharp.dll (and every other managed
+    /// assembly it references). The woven copies of every patched assembly are written
+    /// to --out; inputs are never modified in place.
+    /// </summary>
     internal static class Program
     {
         private static readonly List<string> SearchDirs = new List<string>();
@@ -53,6 +61,7 @@ namespace HGSoft.GunsawWeaver
             Report.AppendLine(s);
         }
 
+        // ------------------------------------------------------------------ weave
         private static int Weave(Dictionary<string, string> a)
         {
             string managed = Path.GetFullPath(a["--managed"]);
@@ -63,6 +72,7 @@ namespace HGSoft.GunsawWeaver
 
             SearchDirs.Add(managed);
             SearchDirs.Add(Path.GetDirectoryName(modPath));
+            // weaver dir first among the extras: real HarmonyX/BepInEx must win over runtime shims
             SearchDirs.Add(AppDomain.CurrentDomain.BaseDirectory);
             if (a.TryGetValue("--search", out var extra))
                 SearchDirs.AddRange(extra.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(Path.GetFullPath));
@@ -77,6 +87,7 @@ namespace HGSoft.GunsawWeaver
                 return null;
             };
 
+            // Load the player game assembly first so the mod binds to exactly this file.
             Assembly game = Assembly.LoadFrom(Path.Combine(managed, "Assembly-CSharp.dll"));
             Assembly mod = Assembly.LoadFrom(modPath);
             Log("game: " + game.Location);
@@ -103,10 +114,13 @@ namespace HGSoft.GunsawWeaver
             }
             Log($"patch classes ok={ok} failed={failed}, patched originals={RecordingPatcher.Bodies.Count}");
 
+            // ---- write bodies, grouped by target assembly
             var resolver = new DefaultAssemblyResolver();
             foreach (var dir in SearchDirs) resolver.AddSearchDirectory(dir);
             var readerParams = new ReaderParameters { AssemblyResolver = resolver, ReadingMode = ReadingMode.Immediate, ReadSymbols = false };
 
+            // Only assemblies Unity compiles for the player can be replaced before IL2CPP;
+            // engine modules come from the editor install.
             var weaveSet = new HashSet<string>((a.TryGetValue("--weave", out var ws) ? ws : "Assembly-CSharp;UnityEngine.UI")
                 .Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries));
 
@@ -138,6 +152,7 @@ namespace HGSoft.GunsawWeaver
                     var module = asm.MainModule;
                     if (module.GetType(MarkerNamespace, MarkerName) != null)
                     {
+                        // Unity reused a cached player assembly that we already wove: never weave twice.
                         Log("  " + asmName + " is already woven (marker present), copying unchanged");
                         File.Copy(asmFile, Path.Combine(outDir, asmName + ".dll"), true);
                         continue;
@@ -179,6 +194,7 @@ namespace HGSoft.GunsawWeaver
             }
             Log($"bodies written={written} failed={writeFailed}");
 
+            // The mod itself: redirect its own engine calls (except inside the hooks).
             if (a.TryGetValue("--mod-out", out var modOut))
             {
                 using (var asm = AssemblyDefinition.ReadAssembly(modPath, readerParams))
@@ -194,6 +210,7 @@ namespace HGSoft.GunsawWeaver
             return failed == 0 && writeFailed == 0 ? 0 : 2;
         }
 
+        // ------------------------------------------------------- call-site redirects
         private sealed class Redirect
         {
             public string DeclaringType, Method, Parameters;
@@ -312,6 +329,7 @@ namespace HGSoft.GunsawWeaver
             return string.IsNullOrEmpty(t.Namespace) ? t.Name : t.Namespace + "." + t.Name;
         }
 
+        // ------------------------------------------------------------ body copy
         private static void CopyBody(MethodDefinition src, MethodDefinition dst, Retargeter rt)
         {
             var sb = src.Body;
@@ -366,6 +384,8 @@ namespace HGSoft.GunsawWeaver
                     case TypeReference tr: n.Operand = rt.Type(tr); break;
                     case MethodReference mr:
                         n.Operand = rt.Method(mr);
+                        // Transpilers sometimes swap an instance callvirt for a static helper
+                        // and keep the opcode; Mono tolerates it, IL2CPP rejects it.
                         if (n.OpCode == OpCodes.Callvirt && !mr.HasThis) n.OpCode = OpCodes.Call;
                         break;
                     case FieldReference fr: n.Operand = rt.Field(fr); break;
@@ -402,6 +422,8 @@ namespace HGSoft.GunsawWeaver
 
         private static Instruction Map(Dictionary<Instruction, Instruction> m, Instruction i) => i == null ? null : m[i];
 
+        // ------------------------------------------------------------- ref dump
+        /// <summary>Lists every member of BepInEx / 0Harmony the mod binds to (for the runtime shims).</summary>
         private static int DumpRefs(string modPath, string outFile)
         {
             var resolver = new DefaultAssemblyResolver();
@@ -431,6 +453,10 @@ namespace HGSoft.GunsawWeaver
             return 0;
         }
 
+        /// <summary>
+        /// Every BepInEx / 0Harmony member referenced by the given assemblies (';' list) must
+        /// resolve against the runtime shims in SHIMDIR, or IL2CPP would fail to link it.
+        /// </summary>
         private static int VerifyShims(string assemblies, string shimDir)
         {
             var resolver = new DefaultAssemblyResolver();
@@ -438,6 +464,7 @@ namespace HGSoft.GunsawWeaver
             int missing = 0, checkedCount = 0;
             foreach (var path in assemblies.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
             {
+                // resolve only against the shim dir for BepInEx/0Harmony; others may fail to resolve, that's fine
                 using (var asm = AssemblyDefinition.ReadAssembly(path, new ReaderParameters { AssemblyResolver = resolver }))
                 {
                     var m = asm.MainModule;
@@ -461,6 +488,11 @@ namespace HGSoft.GunsawWeaver
             return missing == 0 ? 0 : 3;
         }
 
+        /// <summary>
+        /// Loads woven assemblies (';' list, first one's folder is searched first) and asks the
+        /// Mono JIT to compile every method body: invalid IL from weaving surfaces as
+        /// InvalidProgramException / BadImageFormatException here instead of on device.
+        /// </summary>
         private static int JitCheck(string assemblies, string search)
         {
             var paths = assemblies.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(Path.GetFullPath).ToList();

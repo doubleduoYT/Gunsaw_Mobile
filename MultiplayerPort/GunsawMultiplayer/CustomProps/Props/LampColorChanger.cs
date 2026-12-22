@@ -48,13 +48,13 @@ internal sealed class LampColorChangerRuntime : MonoBehaviour, IActivationIdRece
     {
         if (data == null || id != data.activationId || (MultiplayerSession.IsActive && !MultiplayerSession.IsHost))
             return;
-
+        
         if (!ColorUtility.TryParseHtmlString(data.color, out var nextTarget))
             return;
-
+        
         if (changing && SameColor(nextTarget, target))
             return;
-
+        
         ToggleableLampSystem.RuntimesForId(data.lampId, lamps);
         starts.Clear();
         target = nextTarget;
@@ -75,13 +75,13 @@ internal sealed class LampColorChangerRuntime : MonoBehaviour, IActivationIdRece
     {
         if (!changing)
             return;
-
+        
         elapsed += Time.deltaTime;
         var progress = Mathf.Clamp01(elapsed / data.delay);
         for (var index = 0; index < lamps.Count; index++)
             if (lamps[index] != null)
                 lamps[index].SetColor(Color.Lerp(starts[index], target, progress));
-
+        
         if (elapsed >= data.delay)
             changing = false;
     }

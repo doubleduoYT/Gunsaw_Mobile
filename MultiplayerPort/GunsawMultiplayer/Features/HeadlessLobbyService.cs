@@ -201,7 +201,7 @@ internal sealed class HeadlessLobbyService : IDisposable
         {
             if (IsOperator(sender))
                 Application.Quit(0);
-            else
+            else 
                 SendChat("Only the lobby operator can stop the server.", senderId, session);
             return true;
         }

@@ -50,7 +50,7 @@ internal sealed class NetworkAvatarManager : MonoBehaviour
     internal static ushort replicatedExplosionImpulseExclusionPeerId;
     private static int nextShotSpreadSeed;
     private static readonly HashSet<WebScript> localVelvetWebs = [];
-
+    
     internal static void UnregisterReplica(NetworkAvatarReplication replica)
     {
         if (ReferenceEquals(replica, null)) return;
@@ -168,7 +168,7 @@ internal sealed class NetworkAvatarManager : MonoBehaviour
         {
             var crack = InstantiateExplosionCrack(backgroundCrack, position, Quaternion.Euler(0f, 0f, packet.BackgroundCrackRotation));
             SetCrackFlip(crack, packet.BackgroundCrackFlipX, packet.BackgroundCrackFlipY);
-            if (crack != null)
+            if (crack != null) 
                 Destroy(crack, LevelCleanupSystem.TraceLifetime);
         }
 
@@ -177,7 +177,7 @@ internal sealed class NetworkAvatarManager : MonoBehaviour
         {
             var crack = InstantiateExplosionCrack(floorCrack, new Vector2(packet.FloorCrackX, packet.FloorCrackY), Quaternion.identity);
             SetCrackFlip(crack, packet.FloorCrackFlipX, false);
-            if (crack != null)
+            if (crack != null) 
                 Destroy(crack, LevelCleanupSystem.TraceLifetime);
         }
     }
@@ -408,13 +408,13 @@ internal sealed class NetworkAvatarManager : MonoBehaviour
         if (!IsConnected || (PvpEnabled && !TeamSystem.Enabled && !PropHuntSystem.Enabled) ||
             LocalPlayerReplication.Instance == null || projectile == null || player == null ||
             shooter != player.bodyScript) return;
-
+        
         foreach (var projectileCollider in projectile.GetComponentsInChildren<Collider2D>(true))
         foreach (var replica in replicas.Values)
         {
             if (replica == null || (PvpEnabled && !TeamSystem.BlocksFriendlyDamage(LocalPeerId, replica.remotePeerId)))
                 continue;
-
+            
             foreach (var remoteCollider in replica.remoteColliderTriggers.Keys)
                 if (projectileCollider != null && remoteCollider != null)
                     Physics2D.IgnoreCollision(projectileCollider, remoteCollider, true);
@@ -432,14 +432,14 @@ internal sealed class NetworkAvatarManager : MonoBehaviour
 
     private static WeaponPreset? ProjectileWeapon(GameObject projectile)
     {
-        if (projectile == null)
+        if (projectile == null) 
             return null;
-
+            
         Component component = projectile.GetComponentInChildren<RocketProjectile>(true);
-
-        if (component == null)
+        
+        if (component == null) 
             component = projectile.GetComponentInChildren<GrenadeScript>(true);
-
+            
         return component != null && projectileWeapons.TryGetValue(component, out var preset) ? preset : null;
     }
 
@@ -462,7 +462,7 @@ internal sealed class NetworkAvatarManager : MonoBehaviour
             foreach (var wound in state.Wounds)
                 if (wound.TargetPeerId != 0 && !targetPeers.Contains(wound.TargetPeerId))
                     targetPeers.Add(wound.TargetPeerId);
-
+            
             Send(new ShotVisualPacket(state.Origin.x, state.Origin.y, state.Direction.x, state.Direction.y, state.Up.x, state.Up.y,
                 state.WeaponSprite, hostNpcShot, [.. targetPeers], state.SpreadSeed, [..state.ShotDirections], []));
             if (LogicTickService.NeedsHitControl)
@@ -671,6 +671,10 @@ weapon != activeShotState.Weapon) return;
     private static bool playerSoundClipsLoaded;
     internal static ShotState BeginWeaponShot(WeaponScript weapon)
     {
+//        if (MultiplayerSession.IsConnected && weapon != null && !weapon.dismembered && weapon.body != null &&
+//            weapon.body.IsConsc() && weapon.cooldown < 0f && weapon.ammo > 0 && !weapon.body.unarmed)
+//            Physics2D.SyncTransforms();
+
         var state = new ShotState
         {
             PreviousShooter = currentShooter,
@@ -830,17 +834,17 @@ weapon != activeShotState.Weapon) return;
         if (!animatedSoundIds.TryGetValue(soundName ?? "", out soundId)) return;
         Send(new PlayerSoundPacket(0x20000000u | soundId, body.transform.position.x, body.transform.position.y, 64, 64));
     }
-
+    
     internal static void PrepareNpcTarget(AIScript ai)
     {
         if (!IsConnected || !IsHost || LocalPlayerReplication.Instance == null || ai == null || ai.body == null || ai.followPlayer)
             return;
-
+        
         var player = PlayerScript.player;
         var localBody = player == null ? null : player.bodyScript;
         if (localBody == null) return;
         var current = ai.targetBody;
-
+        
         if (current != null && current.isPlayer && !NpcTeamsDiffer(current, ai.body))
         {
             ai.targetBody = null;
@@ -869,7 +873,7 @@ weapon != activeShotState.Weapon) return;
     {
         if (candidate == null || !candidate.isAlive || !candidate.gameObject.activeInHierarchy || !NpcTeamsDiffer(candidate, npc))
             return;
-
+        
         var distance = Vector2.Distance(npc.transform.position, candidate.transform.position);
         if (distance > 40f || distance >= bestDistance) return;
         var from = npc.headTransform == null ? (Vector2)npc.transform.position : (Vector2)npc.headTransform.position;
@@ -881,12 +885,12 @@ weapon != activeShotState.Weapon) return;
 
     internal static bool NpcTeamsDiffer(BodyScript candidate, BodyScript npc)
     {
-        if (candidate.team == npc.team)
+        if (candidate.team == npc.team) 
             return false;
-
-        if (!IsConnected || !TeamSystem.Enabled)
+            
+        if (!IsConnected || !TeamSystem.Enabled) 
             return true;
-
+            
         var peerId = PeerIdOfBody(candidate);
         return peerId == 0 || TeamSystem.Name(peerId) != npc.team;
     }
@@ -911,10 +915,10 @@ weapon != activeShotState.Weapon) return;
     {
         if (!IsHost)
             return targets;
-
+        
         var pl = PlayerScript.player;
         var other = currentShooter;
-        if (pl == null || pl.bodyScript == null || other == null || !other.isPlayer || other == pl.bodyScript
+        if (pl == null || pl.bodyScript == null || other == null || !other.isPlayer || other == pl.bodyScript 
             || PvpEnabled && !TeamSystem.BlocksFriendlyDamage(PeerIdOfBody(other), LocalPeerId) &&
             !NoPvpZoneRuntime.Protects(pl.bodyScript, LocalPeerId))
             return targets;
@@ -941,7 +945,7 @@ weapon != activeShotState.Weapon) return;
     {
         if (!IsConnected || projectile == null || !IsFinite(position.x) || !IsFinite(position.y))
             return;
-
+        
         var rocket = projectile.GetComponentInChildren<RocketProjectile>(true);
         var grenade = projectile.GetComponentInChildren<GrenadeScript>(true);
         if (rocket == null && grenade == null) return;
@@ -949,10 +953,10 @@ weapon != activeShotState.Weapon) return;
         var player = PlayerScript.player;
         var localPlayerShot = shooter != null && player != null && shooter == player.bodyScript;
         var hostNpcShot = IsHost && shooter != null && !shooter.isPlayer && shooter.GetComponentInParent<NetworkReplica>() == null;
-
+       
         if (!localPlayerShot && !hostNpcShot)
             return;
-
+       
         var weapon = ProjectileWeapon(projectile) ?? shooter.weapon?.stats;
         var trace = CaptureExplosionTrace(position);
         Send(new ProjectileImpactPacket(position.x, position.y,
@@ -965,7 +969,7 @@ weapon != activeShotState.Weapon) return;
     internal static bool ShouldSuppressClientProjectileFires(GameObject projectile)
     {
         if (!IsConnected || IsHost || projectile == null || (projectile.GetComponentInChildren<RocketProjectile>(true) == null &&
-             projectile.GetComponentInChildren<GrenadeScript>(true) == null))
+             projectile.GetComponentInChildren<GrenadeScript>(true) == null)) 
             return false;
         var player = PlayerScript.player;
         return player != null && ProjectileOwner(projectile) == player.bodyScript;
@@ -973,28 +977,28 @@ weapon != activeShotState.Weapon) return;
 
     internal static bool ApplyRemoteProjectileExplosion(ushort senderId, ProjectileImpactPacket packet)
     {
-        if (senderId == 0 || !IsFinite(packet.PositionX) || !IsFinite(packet.PositionY))
+        if (senderId == 0 || !IsFinite(packet.PositionX) || !IsFinite(packet.PositionY)) 
             return false;
-
+        
         var replica = NetworkAvatarManager.GetOrCreateReplica(senderId);
         var shooter = replica == null ? null : replica.remoteBody;
         var preset = WeaponPresetProvider.FindWeaponPreset(packet.WeaponSpriteId);
         var projectile = preset == null ? null : preset.tracerLine;
         var rocket = projectile == null ? null : projectile.GetComponentInChildren<RocketProjectile>(true);
         var grenade = projectile == null ? null : projectile.GetComponentInChildren<GrenadeScript>(true);
-
+      
         if (shooter == null || (rocket == null && grenade == null))
             return false;
-
+        
         var range = rocket == null ? grenade.range : rocket.range;
         var force = rocket == null ? grenade.force : rocket.force;
         var damage = rocket == null ? grenade.damage : rocket.damage;
-        damage *= 2f;
+        damage *= 2f; // Not vanilla but fun
         var fireAmount = rocket == null ? grenade.fireAmount : rocket.fireAmount;
         var sound = rocket == null ? grenade.explosionSound : rocket.sound;
         var impactEffect = rocket == null ? grenade.objOnDestroy : rocket.objOnDestroy;
-
-        if (!IsFinite(range) || !IsFinite(force) || !IsFinite(damage) || range <= 0f || force <= 0f || damage < 0f)
+       
+        if (!IsFinite(range) || !IsFinite(force) || !IsFinite(damage) || range <= 0f || force <= 0f || damage < 0f) 
             return false;
 
         var previousShooter = replicatedExplosionShooter;
@@ -1007,7 +1011,7 @@ weapon != activeShotState.Weapon) return;
         {
             var position = new Vector2(packet.PositionX, packet.PositionY);
             ExplosionHandler.CreateExplosion(null, position, range, force, damage, Mathf.Clamp(fireAmount, 0, 64), sound);
-
+            
             if (impactEffect != null)
             {
                 var effect = Instantiate(impactEffect, position, Quaternion.identity);
@@ -1070,12 +1074,12 @@ weapon != activeShotState.Weapon) return;
         }
         foreach (var replica in NetworkAvatarManager.replicas.Values)
         {
-            if (replica == null || replica.remoteBody == null || replica.remotePeerId == 0)
+            if (replica == null || replica.remoteBody == null || replica.remotePeerId == 0) 
                 continue;
-
-            if (!teleported.Contains(replica.remoteBody) && !IsInsideTeleportZone(replica.remoteBody, zone.transform, collider))
+            
+            if (!teleported.Contains(replica.remoteBody) && !IsInsideTeleportZone(replica.remoteBody, zone.transform, collider)) 
                 continue;
-
+            
             if (IsHost)
                 Send(new PlayerTeleportPacket(zone.teleportPoint.position.x, zone.teleportPoint.position.y), replica.remotePeerId);
         }
@@ -1086,7 +1090,7 @@ weapon != activeShotState.Weapon) return;
         var suppressed = new List<SuppressedTeleportBody>();
         if (!IsHost || zone == null || zone.id != activationId)
             return suppressed;
-
+        
         var collider = zone.GetComponent<BoxCollider2D>();
         if (collider == null) return suppressed;
         foreach (var replica in NetworkAvatarManager.replicas.Values)
@@ -1094,7 +1098,7 @@ weapon != activeShotState.Weapon) return;
             var body = replica == null ? null : replica.remoteBody;
             if (body == null || !body.isPlayer || !IsInsideTeleportZone(body, zone.transform, collider))
                 continue;
-
+            
             suppressed.Add(new SuppressedTeleportBody(body));
             body.isPlayer = false;
         }
@@ -1106,9 +1110,9 @@ weapon != activeShotState.Weapon) return;
         if (suppressed == null) return;
         foreach (var state in suppressed)
         {
-            if (state.Body == null)
+            if (state.Body == null) 
                 continue;
-
+            
             state.Body.transform.position = state.Position;
             state.Body.isPlayer = state.IsPlayer;
         }
@@ -1116,13 +1120,13 @@ weapon != activeShotState.Weapon) return;
 
     private static bool IsInsideTeleportZone(BodyScript body, Transform zone, BoxCollider2D collider)
     {
-        if (IsInsideTeleportZone(body.transform.position, zone, collider))
+        if (IsInsideTeleportZone(body.transform.position, zone, collider)) 
             return true;
-
+        
         foreach (var limb in body.GetComponentsInChildren<LimbScript>(true))
-            if (limb != null && IsInsideTeleportZone(limb.transform.position, zone, collider))
+            if (limb != null && IsInsideTeleportZone(limb.transform.position, zone, collider)) 
                 return true;
-
+        
         return false;
     }
 
@@ -1139,7 +1143,7 @@ weapon != activeShotState.Weapon) return;
             return;
         if (packet.SceneEpoch is int epoch && (!body.isAlive || !LogicTickService.IsLoadedMapEpoch(epoch, body.gameObject.scene.handle)))
             return;
-
+        
         var position = new Vector2(packet.PositionX, packet.PositionY);
         if (!NetworkAvatarUtilities.IsFinite(position.x) || !NetworkAvatarUtilities.IsFinite(position.y))
             return;
@@ -1151,17 +1155,17 @@ weapon != activeShotState.Weapon) return;
         AdvancedLogicUnityWorld.SetCharacterPosition(body, position);
         if (resetVelocity)
             ChatCommandSystem.ResetTeleportVelocity(body);
-
-        if (CameraFollow.cam != null)
+     
+        if (CameraFollow.cam != null) 
             CameraFollow.cam.CenterToPlayer();
         if (!showEffects) return;
-
-        if (ScreenFXManager.main != null)
+      
+        if (ScreenFXManager.main != null) 
             ScreenFXManager.main.Teleported();
-
+       
         foreach (var unloader in FindObjectsOfType<ObjectUnloader>())
             if (unloader != null)
-
+                
                 unloader.CheckDistance();
         var sound = Resources.Load<AudioClip>("Sounds/Teleport");
         if (sound != null) Sound.Play(sound, position, false, false);
@@ -1169,13 +1173,13 @@ weapon != activeShotState.Weapon) return;
 
     internal static void RouteVehicleImpact(BodyScript body, float impact, Vector2 position, Vector2 velocityChange)
     {
-        if (!IsConnected || !IsHost || body == null || !NetworkAvatarUtilities.IsFinite(impact) || impact <= 6f)
+        if (!IsConnected || !IsHost || body == null || !NetworkAvatarUtilities.IsFinite(impact) || impact <= 6f) 
             return;
-
+        
         var replica = NetworkAvatarManager.ReplicaForBody(body);
-        if (replica == null || replica.remotePeerId == 0 || !replica.receivedFirstSnapshot || KartPassengers.IsProtectedPassenger(body))
+        if (replica == null || replica.remotePeerId == 0 || !replica.receivedFirstSnapshot || KartPassengers.IsProtectedPassenger(body)) 
             return;
-
+        
         Send(new VehicleImpactPacket(impact, position.x, position.y, true, velocityChange.x, velocityChange.y), replica.remotePeerId);
     }
 
@@ -1183,7 +1187,7 @@ weapon != activeShotState.Weapon) return;
     {
         if (PropHuntSystem.IsProtectedHunter(body))
             return;
-
+            
         if (body == null || !body.isAlive || !NetworkAvatarUtilities.IsFinite(packet.Impact) || packet.Impact <= 6f ||
             Time.unscaledTime < localRespawnProtectionUntil || KartPassengers.IsProtectedPassenger(body)) return;
         var impact = Mathf.Min(packet.Impact, 1000f);
@@ -1231,7 +1235,7 @@ weapon != activeShotState.Weapon) return;
         if (!NetworkAvatarUtilities.IsFinite(position.x) || !NetworkAvatarUtilities.IsFinite(position.y)) return;
         Send(new PlayerTeleportPacket(position.x, position.y, true), requesterId);
     }
-
+    
     internal static void UpdateRemotePlayerPropCollisions(Rigidbody2D prop, NetworkAvatarReplication? onlyReplica = null)
     {
         if (prop == null || replicas.Count == 0) return;
@@ -1268,7 +1272,7 @@ weapon != activeShotState.Weapon) return;
             if (body == null) continue;
             if (WorldReplication.IsInteractivePropBodyUncached(body))
                 UpdateRemotePlayerPropCollisions(body, onlyReplica);
-            else
+            else 
                 IgnoreRemoteVehicleCollisions(body, onlyReplica);
         }
     }
@@ -1480,9 +1484,9 @@ weapon != activeShotState.Weapon) return;
                 NoPvpZoneRuntime.Protects(replica.remoteBody, replica.remotePeerId)) return;
 
             if (KartPassengers.IsProtectedPassenger(replica.remoteBody))
-                return;
+                return;   
         }
-
+        
         amount = AdvancedLogicOwnerModifiers.OutgoingDamage(currentShooter, amount);
         if (amount <= 0f) return;
         if (PvpEnabled && currentShooter == PlayerScript.player?.bodyScript)
@@ -1499,18 +1503,18 @@ weapon != activeShotState.Weapon) return;
             else SubmitControlledHit(replica.remotePeerId, damage);
             return;
         }
-
+        
         if (IsHost)
         {
             if (currentShooter == null || !currentShooter.isPlayer || PvpEnabled)
                 SendRemotePlayerDamage(replica.remotePeerId, amount, critical, currentShooter, limb);
-
+            
             return;
         }
-
+        
         if (currentShooter == null)
             return;
-
+        
         var localPlayer = PlayerScript.player;
 
         if (localPlayer == null || currentShooter != localPlayer.bodyScript) return;
@@ -1554,16 +1558,16 @@ weapon != activeShotState.Weapon) return;
 
     private static string DamageWeaponName(PlayerDamagePacket packet)
     {
-        if (AdvancedPlayerActionPacket.IsShortName(packet.SourceWeapon))
+        if (AdvancedPlayerActionPacket.IsShortName(packet.SourceWeapon)) 
             return packet.SourceWeapon;
-
+            
         if (packet.Effect == PlayerDamageEffect.Wound && !string.IsNullOrEmpty(packet.WeaponSprite))
         {
             var preset = WeaponPresetProvider.FindWeaponPreset(packet.WeaponSprite);
             if (preset != null && NetworkAvatarUtilities.SpriteId(preset.sprite) == packet.WeaponSprite)
                 return preset.name;
         }
-
+        
         return "";
     }
 
@@ -1626,10 +1630,10 @@ weapon != activeShotState.Weapon) return;
     {
         if (body == null)
             return;
-
+            
         if (PropHuntSystem.IsProtectedHunter(body))
             return;
-
+            
         if (!PlayerDamageSourceAllowed(body, playerDamage)) return;
         if (allowDeathTrigger && playerDamage.Effect == PlayerDamageEffect.Damage &&
             playerDamage.Amount == PlayerDamagePacket.TriggerDeathDamage)
@@ -1702,7 +1706,7 @@ weapon != activeShotState.Weapon) return;
         {
             if (wasAlive && playerDamage.BaseDamage > 0f)
                 beforeApply?.Invoke();
-
+                
             ApplyNetworkWound(body, playerDamage, wasAlive);
         }
     }
@@ -1742,7 +1746,7 @@ weapon != activeShotState.Weapon) return;
                 if (limb.passer != null && limb.passer.relevantDismember != null)
                     limb.passer.relevantDismember.currentDamage += baseDamage;
 
-                if (limb.limbType == 1)
+                if (limb.limbType == 1) // arm (not ARM) (shake aim)
                 {
                     if (packet.BodyColliderHit)
                     {
@@ -1760,7 +1764,7 @@ weapon != activeShotState.Weapon) return;
                         localPlayer.aimPunchAmount *= -1f;
                     }
                 }
-                else if (limb.limbType == 2)
+                else if (limb.limbType == 2) // leg (reduce jump height)
                     body.temporarySlowdown += baseDamage * 0.065f;
 
                 if (packet.BodyColliderHit && body.crouchAmount < 0.4f)
@@ -1775,7 +1779,7 @@ weapon != activeShotState.Weapon) return;
                 sourceWeapon.body = body;
                 var hitPoint = (Vector2)limb.transform.TransformPoint(localPoint);
 
-                if (direction.sqrMagnitude > 0.001f)
+                if (direction.sqrMagnitude > 0.001f) // hit velocity
                 {
                     Vector2 hitDir = direction.normalized;
                     Rigidbody2D hitRb = packet.BodyColliderHit ? body.rb : limb.rb;
@@ -1812,7 +1816,7 @@ weapon != activeShotState.Weapon) return;
                     CameraFollow.cam.CreateScreenCrack();
             }
         }
-
+        
         if (packet.IsRozaShot && body.temporarySlowdown < 0.5f)
             body.temporarySlowdown = 0.5f;
     }
@@ -1869,7 +1873,7 @@ weapon != activeShotState.Weapon) return;
         }
         if (!body.unarmed) body.ChangeToUnarmed();
     }
-
+    
     internal static void ApplyPvpDamage(BodyScript body, ushort senderId, PlayerDamagePacket packet)
     {
         if (LogicTickService.NeedsHitControl || !PvpEnabled || body == null || TeamSystem.BlocksFriendlyDamage(senderId, LocalPeerId) ||
@@ -1949,7 +1953,7 @@ weapon != activeShotState.Weapon) return;
             }
         }
     }
-
+    
     internal static void RecordDamageSource(BodyScript victim)
     {
         if (victim == null) return;
@@ -2421,6 +2425,7 @@ weapon != activeShotState.Weapon) return;
             nextIdentity = Time.unscaledTime + 2f;
             Send(new IdentityPacket(local.localName, prefab));
         }
+
     }
 
     private static void PumpWeaponActivity()
@@ -2536,7 +2541,7 @@ weapon != activeShotState.Weapon) return;
 
             while (TryTakePvpDamage(out senderId, out var pvpDamage))
                 ApplyPvpDamage(player.bodyScript, senderId, pvpDamage);
-
+            
             PumpWeaponActivity();
 
             while (TryTakePlayerSound(out senderId, out var playerSound))
@@ -2637,7 +2642,7 @@ weapon != activeShotState.Weapon) return;
 
     public static void BroadcastHalfControlByTrigger(string team, float duration)
     {
-        if (!IsHost || !IsConnected || (!string.IsNullOrEmpty(team) && !string.Equals(team, "goodguys", StringComparison.OrdinalIgnoreCase)))
+        if (!IsHost || !IsConnected || (!string.IsNullOrEmpty(team) && !string.Equals(team, "goodguys", StringComparison.OrdinalIgnoreCase))) 
             return;
 
         var packet = new HalfControlPacket(duration);

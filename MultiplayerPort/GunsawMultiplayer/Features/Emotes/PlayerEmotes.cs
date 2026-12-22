@@ -44,7 +44,7 @@ internal sealed class PlayerEmotes : MonoBehaviour
 
     private readonly List<Bone> bones = [];
     private readonly Dictionary<string, Bone> byId = new();
-    private readonly Dictionary<Rigidbody2D, bool> physics = new();
+    private readonly Dictionary<Rigidbody2D, bool> physics = new(); 
     private readonly Dictionary<LimbScript, bool> limbs = new();
     private readonly Dictionary<Animator, bool> animators = new();
 
@@ -492,7 +492,7 @@ internal sealed class PlayerEmotes : MonoBehaviour
             if (item.Key)
                 item.Key.enabled = item.Value;
         hiddenWeapon.Restore(body);
-        if (recover)
+        if (recover) 
             PlayerWeaponPose.ApplyIdle(body);
         hiddenWeapon = default;
         limbs.Clear();

@@ -91,15 +91,17 @@ internal sealed class ArsenalRuntime : MonoBehaviour
         var nearby = !MultiplayerSession.GunGameEnabled && body != null && body.isAlive && ((Vector2) (body.transform.position - transform.position)).sqrMagnitude <= Radius * Radius;
         if (nearby)
             ArsenalMenu.NotifyNearby(this);
-
+            
         var canOpen = nearby && !MultiplayerHud.IsTyping && !ArsenalMenu.IsOpen && !PaperNoteMenu.BlocksInput
             && !PaperNoteRuntime.CanOpen && !LogicTickService.HudCapturesInput;
-        if (canOpen && HGInput.GetKeyDown(KeyCode.B))
+        if (canOpen && HGInput.GetKeyDown(KeyCode.B)) 
             ArsenalMenu.Open(this);
-
+        
         pickupPrompt.enabled = canOpen && !ArsenalMenu.IsOpen;
     }
 }
+
+
 
 internal sealed class ArsenalMenu : MonoBehaviour
 {
@@ -228,6 +230,7 @@ internal sealed class ArsenalMenu : MonoBehaviour
 
     private void Update()
     {
+
         if (menu == null || !menu.activeSelf)
             return;
 
@@ -501,13 +504,13 @@ internal sealed class ArsenalMenu : MonoBehaviour
 
     private void Rebuy()
     {
-        if (MultiplayerSession.GunGameEnabled || arsenal == null)
+        if (MultiplayerSession.GunGameEnabled || arsenal == null) 
             return;
-
+            
         var body = PlayerScript.player == null ? null : PlayerScript.player.bodyScript;
-        if (body == null || !body.isAlive)
+        if (body == null || !body.isAlive) 
             return;
-
+            
         var purchase = arsenal.LastPurchase;
         if (purchase.Length == 0)
             purchase = FindObjectsOfType<ArsenalRuntime>()

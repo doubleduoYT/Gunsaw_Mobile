@@ -148,6 +148,7 @@ public class WorldBodyReplication
 
     internal const float ContactStateInterval = 0.1f;
 
+    
     internal void RefreshWorldBodies()
     {
         foreach (var body in WorldReplication.FindObjectsOfType<Rigidbody2D>())
@@ -189,9 +190,9 @@ public class WorldBodyReplication
         else interactivePropBodies.Remove(body);
         if (interactiveProp && body.GetComponent<CrateScript>() != null && body.TryGetComponent<BoxCollider2D>(out var box))
             CacheShotCrate(body, box);
-        if (!MultiplayerSession.IsHost)
+        if (!MultiplayerSession.IsHost) 
             MakeClientControlled(body);
-        else if (interactiveProp)
+        else if (interactiveProp) 
             NetworkAvatarManager.UpdateRemotePlayerPropCollisions(body);
         else
             NetworkAvatarManager.IgnoreRemoteVehicleCollisions(body);
@@ -236,6 +237,7 @@ public class WorldBodyReplication
             body.GetComponentInParent<NetworkReplica>() != null ||
             NpcReplication.IsNpcRigBody(body)) return false;
 
+
         var localPlayer = PlayerScript.player;
         if (localPlayer != null && localPlayer.bodyScript != null &&
             body.transform.root == localPlayer.bodyScript.transform.root) return false;
@@ -253,7 +255,7 @@ public class WorldBodyReplication
         if (classifications.TryGetValue(body, out classification)) return classification.InteractiveProp;
         return !ids.ContainsKey(body) && WorldReplication.IsInteractivePropBodyUncached(body);
     }
-
+    
     internal static bool IsMechanismBody(Rigidbody2D body)
     {
         return body != null && (body.GetComponentInParent<DoorScript>() != null ||
@@ -286,12 +288,12 @@ public class WorldBodyReplication
         target = mover.TransformToMoveTo.position;
         return true;
     }
-
+    
     internal static bool IsDroneBody(Rigidbody2D body)
     {
         return body != null && body.GetComponentInParent<DroneScript>() != null;
     }
-
+    
     internal WorldReplication.BodyLayout BodyLayoutFor(Rigidbody2D body)
     {
         WorldReplication.BodyLayout layout;
@@ -318,7 +320,7 @@ public class WorldBodyReplication
             VehicleJoint = body.GetComponent<Joint2D>()
         };
     }
-
+    
     internal void MakeClientControlled(Rigidbody2D body)
     {
         if (!localSettings.ContainsKey(body))
@@ -351,7 +353,7 @@ public class WorldBodyReplication
         if (classification.Mechanism && !classification.InteractiveProp && !classification.ClientPhysicsJoint && body.simulated)
             body.bodyType = RigidbodyType2D.Kinematic;
     }
-
+    
     internal void CaptureLocalContacts()
     {
         var player = PlayerScript.player;
@@ -390,12 +392,12 @@ public class WorldBodyReplication
             }
         }
     }
-
+    
     private static bool IsLocalPlayerCollider(Collider2D collider, BodyScript localBody)
     {
         return collider != null && collider.transform.root == localBody.transform.root;
     }
-
+    
     internal void QueueContactBodyState(Rigidbody2D body, float now)
     {
         float nextAt;
@@ -403,7 +405,7 @@ public class WorldBodyReplication
         WorldReplication.Instance.nextContactStateAt[body] = now + ContactStateInterval;
         WorldReplication.Instance.QueueBodyState(body);
     }
-
+    
     internal void MaintainMovingLocalAuthorities()
     {
         if (PlayerCarrySystem.IsLocalTarget)
@@ -442,7 +444,7 @@ public class WorldBodyReplication
         }
         WorldReplication.Instance.clientFastSerializeState = WorldReplication.ClientAuthorityGrace;
     }
-
+    
     internal static WorldReplication.ClientBodyState CaptureBodyState(Rigidbody2D body)
     {
         return new WorldReplication.ClientBodyState
@@ -453,7 +455,7 @@ public class WorldBodyReplication
             angularVelocity = body.angularVelocity
         };
     }
-
+    
     internal void ApplyAuthoritativeState(Rigidbody2D body, WorldReplication.State state)
     {
         if (!MultiplayerSession.IsHost && IsDoorBody(body)) return;
@@ -461,9 +463,9 @@ public class WorldBodyReplication
         lodPositions[body] = state.position;
         if (MapPropertiesFor(body)?.Enabled == false) return;
         if (state.safetyRailing && !state.safetyRailingAttached) DetachSafetyRailing(body);
-
+        
         ApplyVehicleState(body, state);
-
+        
         if (!MultiplayerSession.IsHost && !state.vehiclePart && frozenFarClientProps.Contains(body))
         {
             body.position = state.position;
@@ -550,7 +552,7 @@ public class WorldBodyReplication
         if (state.awake) body.WakeUp();
         else if (classification.InteractiveProp || state.bodyType != RigidbodyType2D.Dynamic) body.Sleep();
     }
-
+    
     internal static void ApplyVehicleState(Rigidbody2D body, WorldReplication.State state)
     {
         if (!state.vehiclePart || body == null) return;
@@ -566,14 +568,14 @@ public class WorldBodyReplication
         var joint = body.GetComponent<Joint2D>();
         if (joint != null) joint.enabled = state.vehicleJointAttached;
     }
-
+    
     private void DetachSafetyRailing(Rigidbody2D body)
     {
         if (!IsSafetyRailingBody(body) && !IsChainlinkFenceBody(body)) return;
         foreach (var joint in body.GetComponents<Joint2D>())
             if (joint != null) WorldReplication.Destroy(joint);
     }
-
+    
     internal static bool IsSafetyRailingBody(Rigidbody2D body)
     {
         if (body == null) return false;
@@ -608,19 +610,19 @@ public class WorldBodyReplication
     {
         if (body == null)
             return false;
-
+            
         var part = body.GetComponent<VehiclePart>();
         if (part == null)
             return false;
-
+            
         var vehicle = part.vehicle ?? part.GetComponentInParent<VehicleBase>();
         if (vehicle == null || vehicle.mainPart == part)
             return false;
-
+            
         foreach (var joint in body.GetComponents<Joint2D>())
             if (joint != null && joint.enabled && joint.connectedBody != null)
                 return false;
-
+                
         return true;
     }
 
@@ -685,7 +687,7 @@ public class WorldBodyReplication
             snapshotClockWindowOffset = offset;
             nextSnapshotClockWindow = Time.realtimeSinceStartup + 0.5f;
         }
-
+     
         snapshotClockWindowOffset = Mathf.Min(snapshotClockWindowOffset, offset);
         snapshotClockOffset = Mathf.Min(snapshotClockOffset, offset);
         vehicleInterpolationTargetDelay = Mathf.Min(0.4f, Mathf.Max(vehicleInterpolationTargetDelay, offset - snapshotClockOffset + 0.1f));
@@ -866,7 +868,7 @@ public class WorldBodyReplication
             }
         }
     }
-
+    
     internal class VehiclePathState
     {
         public Vector2 position;
@@ -874,7 +876,7 @@ public class WorldBodyReplication
         public float arrivedAt;
         public Vector2 velocity;
     }
-
+    
     internal struct LocalSettings
     {
         public RigidbodyType2D bodyType;

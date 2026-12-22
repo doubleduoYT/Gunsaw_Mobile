@@ -314,7 +314,7 @@ internal static partial class MultiplayerSession
                 epoch = hostSceneEpoch;
             }
         }
-
+        
         if (!string.IsNullOrEmpty(customScene))
             Send(CreateHostScenePacket(customScene, epoch), 0, false);
     }
@@ -560,7 +560,7 @@ internal static partial class MultiplayerSession
             return true;
         }
     }
-
+    
     public static string ActiveTransport
     {
         get
@@ -914,7 +914,7 @@ internal static partial class MultiplayerSession
     {
         if (value is bool enabled)
             return enabled ? "On" : "Off";
-
+            
         var text = Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture);
         return string.IsNullOrEmpty(text) ? "(empty)" : text.Replace('\r', ' ').Replace('\n', ' ');
     }
@@ -1028,8 +1028,8 @@ internal static partial class MultiplayerSession
     {
         internal IPEndPoint CandidateEndpoint;
         internal int? SessionSequence;
-        internal IPEndPoint Endpoint;
-        internal IPEndPoint LocalEndpoint;
+        internal IPEndPoint Endpoint; // main
+        internal IPEndPoint LocalEndpoint; // local network
         internal bool Connected;
         internal long NextProbeTicks;
     }
@@ -1054,6 +1054,7 @@ internal static partial class MultiplayerSession
         internal PeerState Connection;
         internal TPacket Packet;
     }
+
 }
 
 internal struct NetworkDebugStats

@@ -3,7 +3,7 @@ using UnityEngine;
 public class WorldEnvironmentReplication
 {
     private readonly HashSet<ActivateZoneScript> vehicleZones = [];
-
+    
     internal void RefreshButtons()
     {
         foreach (var button in WorldReplication.FindObjectsOfType<ButtonScript>())
@@ -37,7 +37,7 @@ public class WorldEnvironmentReplication
             WorldReplication.Instance.activationZones[id] = zone;
         }
     }
-
+    
     internal void RefreshLamps()
     {
         foreach (var collider in WorldReplication.FindObjectsOfType<Collider2D>())
@@ -55,7 +55,7 @@ public class WorldEnvironmentReplication
             WorldReplication.Instance.lamps[id] = new WorldReplication.LampState { Object = light.gameObject, Light = light, Collider = collider, Position = light.transform.position };
         }
     }
-
+    
     internal void RefreshDrones()
     {
         foreach (var drone in WorldReplication.FindObjectsOfType<DroneScript>())
@@ -69,7 +69,7 @@ public class WorldEnvironmentReplication
             WorldReplication.Instance.droneBodies.Add(body);
         }
     }
-
+    
     internal void ProcessPendingRuntimeFires()
     {
         if (!MultiplayerSession.IsHost || WorldReplication.Instance.pendingRuntimeFires.Count == 0) return;
@@ -87,7 +87,7 @@ public class WorldEnvironmentReplication
         }
         foreach (var fire in ready) WorldReplication.Instance.pendingRuntimeFires.Remove(fire);
     }
-
+    
     internal void ApplyButtonState(string id, bool exists, uint activations)
     {
         ButtonScript button;
@@ -100,7 +100,7 @@ public class WorldEnvironmentReplication
         if (button != null && button.activateOnce && activations > 0) OneTimeButtonReactivation.SetInactive(button);
         if (!exists && button != null) SetButtonInactive(button);
     }
-
+    
     internal void ApplyButtonActivation(string id, ushort peerId)
     {
         ButtonScript button;
@@ -115,9 +115,9 @@ public class WorldEnvironmentReplication
             if (OneTimeButtonReactivation.CanReactivate(button)) OneTimeButtonReactivation.Reactivate(button);
         }
         else button.Activated();
-        WorldReplication.Instance.nextSnapshot = 0f;
+        WorldReplication.Instance.nextSnapshot = 0f; // Sending new world state
     }
-
+    
     internal void ApplyDoorActivation(string id, ushort peerId)
     {
         QDoorOpen opener;
@@ -133,7 +133,7 @@ public class WorldEnvironmentReplication
         WorldReplication.Destroy(opener);
         door.Activate(69);
     }
-
+    
     internal void ApplyZoneActivation(string id, ushort peerId, bool manual)
     {
         ActivateZoneScript zone;
@@ -174,7 +174,7 @@ public class WorldEnvironmentReplication
         }
         return hasTeleport;
     }
-
+    
     private static void SetButtonInactive(ButtonScript button)
     {
         if (button.transform.childCount > 0)
@@ -188,7 +188,7 @@ public class WorldEnvironmentReplication
         }
         WorldReplication.Destroy(button);
     }
-
+    
     private void UpdateZonesInVehicle(BodyScript body)
     {
         if (body == null || !body.isAlive || !body.inVehicle || body.curVehicle == null)
@@ -196,24 +196,24 @@ public class WorldEnvironmentReplication
             vehicleZones.Clear();
             return;
         }
-
+        
         foreach (var pair in WorldReplication.Instance.activationZones)
         {
             var zone = pair.Value;
             var collider = zone == null ? null : zone.GetComponent<Collider2D>();
-
+            
             if (zone == null || !zone.isActiveAndEnabled || collider == null || !collider.enabled || !collider.OverlapPoint(body.transform.position))
             {
                 vehicleZones.Remove(zone);
                 continue;
             }
-
+            
             if (!vehicleZones.Add(zone))
                 continue;
-
-            if (MultiplayerSession.IsHost)
+                
+            if (MultiplayerSession.IsHost) 
                 WorldReplication.Instance.ActivateLocalZone(zone, false);
-            else
+            else 
                 WorldReplication.Instance.QueueZoneActivation(zone);
         }
     }
@@ -257,13 +257,13 @@ public class WorldEnvironmentReplication
             break;
         }
         if (world.promptButton == null || !HGInput.GetKeyDown(player.keys["Use"])) return;
-
-        if (MultiplayerSession.IsHost)
+       
+        if (MultiplayerSession.IsHost) 
             OneTimeButtonReactivation.Reactivate(world.promptButton);
-        else
+        else 
             world.QueueButtonActivation(world.promptButton);
     }
-
+    
     private void ApplyFireState(string id, Vector2 position, float rotation, float fuel, bool canIgnite, float damageMult, float fuelConsMult)
     {
         FireScript fire;
@@ -310,7 +310,7 @@ public class WorldEnvironmentReplication
         if (packet.Exists)
         {
             ApplyFireState(packet.Id, new Vector2(packet.PositionX, packet.PositionY), packet.Rotation, packet.Fuel, packet.CanIgnite, packet.DamageMult, packet.FuelConsMult);
-
+           
             if (!string.IsNullOrEmpty(packet.ParentId) &&
                 WorldReplication.Instance.bodies.bodies.TryGetValue(packet.ParentId, out var parent) &&
                 parent != null &&
@@ -326,17 +326,17 @@ public class WorldEnvironmentReplication
 
         if (!WorldReplication.Instance.fires.TryGetValue(packet.Id, out var fire))
             return;
-
+       
         WorldReplication.Instance.fires.Remove(packet.Id);
-
-        if (fire == null)
+       
+        if (fire == null) 
             return;
-
+        
         WorldReplication.Instance.fireIds.Remove(fire);
-
-        if (WorldReplication.Instance.clientCreatedFires.Remove(fire))
+        
+        if (WorldReplication.Instance.clientCreatedFires.Remove(fire)) 
             WorldReplication.Destroy(fire.gameObject);
-        else
+        else 
             fire.gameObject.SetActive(false);
     }
 
@@ -371,7 +371,7 @@ public class WorldEnvironmentReplication
         if (string.IsNullOrEmpty(id) || WorldReplication.Instance.destroyedLamps.Contains(id)) return;
         if (WorldReplication.Instance.lamps.TryGetValue(id, out var lamp)) BreakLamp(id, lamp, point);
     }
-
+    
     private void BreakLamp(string id, WorldReplication.LampState lamp, Vector2 hitPoint)
     {
         if (lamp == null) return;
@@ -386,7 +386,7 @@ public class WorldEnvironmentReplication
         }
         WorldReplication.Instance.destroyedLamps.Add(id);
     }
-
+    
     internal void ApplyDroneDamage(string id, float amount)
     {
         DroneScript drone;
@@ -412,7 +412,7 @@ public class WorldEnvironmentReplication
         WorldReplication.Instance.droneIds.Remove(drone);
         WorldReplication.Destroy(drone);
     }
-
+    
     internal WorldEnvironmentPacket CaptureEnvironment()
     {
         var world = WorldReplication.Instance;
@@ -446,7 +446,7 @@ public class WorldEnvironmentReplication
             manager == null ? 0f : manager.fogIntensity, mission == null ? -1 : mission.killAmount,
             mission == null ? -1 : mission.totalEnemyCount, lamps.ToArray(), NoPvpZoneRuntime.CaptureDisabled());
     }
-
+    
     internal void ApplyEnvironment(WorldEnvironmentPacket packet)
     {
         if (!MultiplayerSession.IsSnapshotEpochCurrent(packet.SceneEpoch)) return;
@@ -504,20 +504,20 @@ public class WorldEnvironmentReplication
             manager.UpdateFog();
         }
     }
-
+    
     private void CaptureDestroyedDrones()
     {
         foreach (var pair in WorldReplication.Instance.drones)
             if (pair.Value == null) WorldReplication.Instance.destroyedDrones.Add(pair.Key);
     }
-
+    
     internal void CaptureDestroyedLampIds(ISet<string> ids)
     {
         if (ids == null) return;
         foreach (var pair in WorldReplication.Instance.lamps)
             if (LampIsDestroyed(pair.Value)) ids.Add(pair.Key);
     }
-
+    
     private static bool LampIsDestroyed(WorldReplication.LampState l) =>
         l == null || l.Object == null || !l.Object.activeSelf || l.Light == null || !l.Light.enabled || l.Collider == null || !l.Collider.enabled;
 }

@@ -59,11 +59,11 @@ internal readonly struct HolsteredWeapon
     {
         if (body.unarmed || !body.weapon || body.weapon.dismembered || !body.weapon.stats)
             return default;
-
+        
         var weapon = new HolsteredWeapon(body.weapon.stats, body.currentWeapon);
         if (weapon.slot >= 0 && weapon.slot < body.weaponAmmos.Count)
             body.weaponAmmos[weapon.slot] = body.weapon.ammo;
-
+      
         body.ChangeToUnarmed();
         return weapon;
     }

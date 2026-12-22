@@ -5,10 +5,18 @@ using UnityEngine;
 [HarmonyPatch(typeof(BodyWepPickup), "Update")]
 internal static class GunGamePickupPatch
 {
+    /*
+    [Harmony dif]
+    --- BodyWepPickup.Update
+    +++ BodyWepPickup.Update (patched)
+    @@
+    - HGInput.GetKeyDown(key)
+    + GunGameRule.PickupKeyDown(key)
+    */
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
 #if HG_MOBILE
-
+        // the mobile game reads keys through HGInput (touch virtual keys)
         var pickupKey = AccessTools.Method(typeof(HGInput), nameof(HGInput.GetKeyDown), new[] { typeof(KeyCode) });
 #else
         var pickupKey = AccessTools.Method(typeof(Input), nameof(Input.GetKeyDown), new[] { typeof(KeyCode) });

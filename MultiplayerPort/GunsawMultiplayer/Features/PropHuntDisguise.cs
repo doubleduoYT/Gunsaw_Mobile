@@ -36,36 +36,36 @@ internal sealed class PropHuntDisguise : MonoBehaviour
         if (target == null || target.rb == null || target.coll == null || template == null) return;
         active.Add(this);
         body = target;
-
-        if (Peer != peer)
+        
+        if (Peer != peer) 
             refreshAt = 0f;
-
+        
         Peer = peer;
-
-        if (visual != null && prop == name)
+        
+        if (visual != null && prop == name) 
             return;
-
+        
         SetPhysical(false);
-
-        if (visual != null)
+        
+        if (visual != null) 
             Destroy(visual);
-
+        
         prop = name;
         visual = Instantiate(template);
         visual.name = "Prop Hunt disguise";
         physics = visual.GetComponent<Rigidbody2D>();
         lastInputAt = Time.unscaledTime;
-
-        foreach (var hitbox in visual.GetComponentsInChildren<PropHuntHitbox>(true))
+       
+        foreach (var hitbox in visual.GetComponentsInChildren<PropHuntHitbox>(true)) 
             hitbox.Peer = peer;
-
+        
         visual.SetActive(true);
         hitboxes = visual.GetComponentsInChildren<Collider2D>(true);
         visual.transform.position = body.transform.position + Vector3.up * FeetOffset(body);
-
-        if (MultiplayerSession.BlackoutEnabled)
+        
+        if (MultiplayerSession.BlackoutEnabled) 
             BlackoutRule.ApplyToObject(visual);
-
+       
         refreshAt = 0f;
         LateUpdate();
     }
@@ -74,13 +74,13 @@ internal sealed class PropHuntDisguise : MonoBehaviour
     {
         if (body == null || body.rb == null || body.coll == null || visual == null || physics == null)
             return;
-
+       
         if (!PropHuntSystem.Enabled)
         {
             Destroy(this);
             return;
         }
-
+        
         if (Time.unscaledTime >= refreshAt)
         {
             refreshAt = Time.unscaledTime + 0.5f;
@@ -98,35 +98,35 @@ internal sealed class PropHuntDisguise : MonoBehaviour
         }
         foreach (var renderer in hidden.Keys)
             if (renderer != null) renderer.forceRenderingOff = true;
-
+       
         foreach (var light in hiddenLights.Keys)
             if (light != null) light.enabled = false;
-
+        
         foreach (var collider in hiddenColliders.Keys)
             if (collider != null) collider.enabled = false;
-
+        
         var offset = Peer == MultiplayerSession.LocalPeerId ? FeetOffset(body) : NetworkAvatarManager.ReplicaForBody(body)?.FeetOffsetY ?? float.NaN;
-        if (float.IsNaN(offset))
+        if (float.IsNaN(offset)) 
             offset = FeetOffset(body);
-
+        
         if (!body.isAlive)
         {
             SetPhysical(false);
             visual.SetActive(false);
             return;
         }
-
+        
         visual.SetActive(true);
         UpdatePlayerCollisions();
-
+        
         if (Peer == MultiplayerSession.LocalPeerId)
         {
             PrepareInput();
-
+            
             if (IsRagdollPallet || Time.unscaledTime - lastInputAt >= 0.5f)
                 SetPhysical(true);
-
-            if (Physical)
+            
+            if (Physical) 
                 FollowPhysics();
             else
                 MoveVisual(body.transform.position + Vector3.up * offset, 0f);
@@ -148,9 +148,9 @@ internal sealed class PropHuntDisguise : MonoBehaviour
 
     private void UpdatePlayerCollisions()
     {
-        if (visual == null || !visual.activeInHierarchy)
+        if (visual == null || !visual.activeInHierarchy) 
             return;
-
+        
         SetCollisions(body, Peer);
         foreach (var other in active)
         {
@@ -169,7 +169,7 @@ internal sealed class PropHuntDisguise : MonoBehaviour
         visual.transform.rotation = Quaternion.Euler(0f, 0f, rotation);
         Physics2D.SyncTransforms();
         var hunter = PropHuntSystem.IsHunter(MultiplayerSession.LocalPeerId) ? PlayerScript.player?.bodyScript : null;
-
+        
         if (Peer != MultiplayerSession.LocalPeerId)
         {
             physics.position = position;

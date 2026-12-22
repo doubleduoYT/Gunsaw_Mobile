@@ -61,7 +61,7 @@ internal sealed class EdgeDetectorRuntime : LogicRuntimeBase
         var falling = previous && !current;
         previous = current;
         bool shouldToggle = (data.mode == 0 && rising) || (data.mode == 1 && falling) || (data.mode == 2 && (rising || falling));
-
+        
         if (shouldToggle) LogicTickService.OutputHigh(data.output);
     }
 }

@@ -1,3 +1,10 @@
+# HGSoft Gunsaw Mobile - multiplayer build
+# Builds the IL2CPP shims, GunsawWeaver and the GunsawMultiplayer fork, weaves a test
+# pass against the editor assemblies, verifies the shims cover every reference and
+# installs the plugins into Assets/GunsawMobile/Multiplayer/Plugins.
+#
+# Requires: .NET SDK 8, Unity 2021.1.23f1 (Library/ScriptAssemblies must be current:
+# open the project once or run Unity -batchmode -quit before this script).
 param(
     [string]$Unity = "C:\Program Files\Unity\Hub\Editor\2021.1.23f1\Editor"
 )

@@ -305,6 +305,7 @@ namespace DiscordIPC
             return a.First == b.First && a.Second == b.Second;
         }
 
+
         private static bool RegisterGame(long appId, string launchCommand)
         {
             try

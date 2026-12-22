@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// Nom nom nom
 internal static class DuneEatReplication
 {
     private static readonly Dictionary<uint, PendingBite> pending = new();

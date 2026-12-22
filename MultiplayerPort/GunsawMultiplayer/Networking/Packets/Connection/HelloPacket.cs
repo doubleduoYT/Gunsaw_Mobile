@@ -5,7 +5,7 @@ internal readonly struct HelloPacket : IGamePacket
     internal HelloPacket(string playerName) => PlayerName = playerName ?? "";
 
     public PacketType Type => PacketType.Hello;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer) => writer.WriteUtf8(PlayerName);

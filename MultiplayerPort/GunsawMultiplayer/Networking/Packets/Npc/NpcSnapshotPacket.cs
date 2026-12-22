@@ -16,7 +16,7 @@ internal readonly struct NpcSnapshotPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.NpcSnapshot;
-
+    
     public DeliverySettings Settings => new ( false, true, false);
 
     public void Write(ref PacketWriter writer)

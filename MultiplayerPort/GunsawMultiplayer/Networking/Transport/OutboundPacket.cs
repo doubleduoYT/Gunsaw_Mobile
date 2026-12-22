@@ -41,7 +41,7 @@ internal readonly struct OutboundPacket
             }
             else offset -= ReliableHeaderSize;
         }
-        if (count > 0)
+        if (count > 0) 
             Buffer.BlockCopy(Data, offset, destination, destinationOffset, count);
     }
 }

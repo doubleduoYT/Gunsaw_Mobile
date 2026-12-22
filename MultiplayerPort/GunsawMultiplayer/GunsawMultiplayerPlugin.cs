@@ -46,7 +46,7 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
     private readonly List<LobbyPreset> lobbyPresets = [];
     internal bool visible;
     internal string status = "Select an option.";
-    internal string updateStatus = "Checking for updates...";
+    internal string updateStatus = "Checking for updates..."; 
     internal string lobbyServerAddress = DefaultLobbyServer;
     internal string lobbyName = "Lobby";
     internal string playerName = "Player";
@@ -121,7 +121,7 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
         headlessLobbyService = new HeadlessLobbyService(this);
         GraffitiSystem.Initialize(headlessLobbyService.IsEnabled);
         headlessLobbyService.Initialize();
-        new Harmony(PluginGuid).PatchAll();
+        new Harmony(PluginGuid).PatchAll(); // HG_MOBILE: patches are pre-woven at build time; shim no-op
 #if HG_MOBILE
         HGInput.KeyFilter = MultiplayerHud.ChatOpenHandler.IsChatOpenAndKeyIsTypable;
         HGMobileMultiplayerControls.Install(gameObject);
@@ -170,10 +170,10 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
     {
         Application.runInBackground = true;
         if (headlessLobbyService != null && headlessLobbyService.KeepRunning()) return;
-
+        
         MultiplayerTimeControl.KeepMultiplayerActive();
     }
-
+    
     private void Update()
     {
         KeepMultiplayerRunningInBackground();
@@ -647,13 +647,13 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
             status = "Join a lobby before suggesting a custom level.";
             return;
         }
-
+        
         if (string.IsNullOrWhiteSpace(customLevelJson) || string.IsNullOrWhiteSpace(customLevelCode))
         {
             status = "Load a custom level before suggesting it.";
             return;
         }
-
+        
         var sizeKiB = (Encoding.UTF8.GetByteCount(customLevelJson) + 1023) / 1024;
         MultiplayerSession.SuggestCustomLevel(customLevelCode, sizeKiB);
         status = "Custom level suggestion sent to the host.";
@@ -931,7 +931,7 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
     internal void CheckForUpdates(bool manual)
     {
 #if HG_MOBILE
-
+        // Releases on GitHub are the PC BepInEx build; mobile updates ship as APKs.
         if (manual) updateStatus = "Mobile build: update via the HGSoft APK.";
         return;
 #endif
@@ -1093,7 +1093,7 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
             var modeText = JsonString(response, "connectionMode");
             var mode = string.IsNullOrEmpty(modeText) ? lobby.connectionMode : ParseConnectionMode(modeText);
             if (string.IsNullOrEmpty(relayAddress)) relayAddress = DefaultRelayServer;
-            if (string.IsNullOrEmpty(lobbyId) || string.IsNullOrEmpty(relayKey))
+            if (string.IsNullOrEmpty(lobbyId) || string.IsNullOrEmpty(relayKey)) 
                 throw new InvalidDataException("Invalid directory response.");
             RunOnMainThread(() =>
             {
@@ -1140,7 +1140,7 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
 
         return message;
     }
-
+    
     internal void RunOnMainThread(Action action) { lock (mainThreadActionsLock) mainThreadActions.Enqueue(action); }
 
     private void BanPlayerInDirectory(string server, string lobbyId, string relayKey, string playerName, ushort expectedPeerId, PeerState expectedPeer)
@@ -1176,7 +1176,7 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
     {
         return HttpAt(masterUrl.Value.TrimEnd('/'), method, path, body, authorization);
     }
-
+    
     internal static string HttpAt(string server, string method, string path, string body, string authorization)
     {
         if (!Uri.TryCreate(server.TrimEnd('/') + path, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
@@ -1261,9 +1261,9 @@ public sealed class GunsawMultiplayerPlugin : BaseUnityPlugin
         var numeric = value.Substring(0, end).Split('.');
         var parts = new List<int>();
         foreach (var item in numeric)
-            if (int.TryParse(item, out var part))
+            if (int.TryParse(item, out var part)) 
                 parts.Add(part);
-
+        
         return [.. parts];
     }
 

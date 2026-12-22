@@ -295,12 +295,12 @@ internal static class BlackoutRule
         headlamp.transform.SetParent(body.headTransform, false);
         headlamp.transform.localPosition = new Vector3(0f, 0.15f, 0f);
         var headlampController = headlamp.AddComponent<Headlamp>();
-
+     
         var lightObject = new GameObject("Light");
         lightObject.transform.SetParent(headlamp.transform, false);
         lightObject.transform.localRotation = Quaternion.Euler(0f, 0f, -90f);
         var light = lightObject.AddComponent<Light2D>();
-
+       
         light.enabled = false;
         light.lightType = Light2D.LightType.Point;
         light.pointLightInnerRadius = 0.4f;
@@ -311,10 +311,10 @@ internal static class BlackoutRule
         light.intensity = 2f;
         light.color = Color.white;
         light.enabled = true;
-
+       
         var faceLightObject = new GameObject("MP Face Light");
         faceLightObject.transform.SetParent(headlamp.transform, false);
-
+        
         var faceLight = faceLightObject.AddComponent<Light2D>();
         faceLight.enabled = false;
         faceLight.lightType = Light2D.LightType.Point;
@@ -324,7 +324,7 @@ internal static class BlackoutRule
         faceLight.intensity = 0.25f;
         faceLight.color = Color.white;
         faceLight.enabled = true;
-
+     
         headlampController.Configure(light, faceLight);
         headlamps.Add(headlampController);
     }
@@ -335,11 +335,11 @@ internal static class BlackoutRule
             return headlampMaterial;
 
         triedHeadlampMaterial = true;
-
+        
         var stream = typeof(BlackoutRule).Assembly.GetManifestResourceStream(
             $"GunsawMultiplayer.Assets.headlamp-light{(Application.platform == RuntimePlatform.OSXPlayer ? "-metal" : "")}");
-
-        if (stream == null)
+        
+        if (stream == null) 
             return null;
 
         using (stream)
@@ -390,13 +390,13 @@ internal static class BlackoutRule
             var coneVisible = HeadlampConeMayBeVisible(headlampShaderData[count], headlampShaderSettings[count]);
             if (!coneVisible && !HeadlampFaceMayBeVisible(headlampShaderFaces[count]))
                 continue;
-
+                
             if (!coneVisible)
             {
                 headlampShaderSettings[count].x = 0f;
                 headlampShaderBlockerCounts[count] = 0f;
             }
-
+            
             var innerAngle = headlampShaderSettings[count].z * 0.5f * Mathf.Deg2Rad;
             var outerAngle = headlampShaderSettings[count].w * 0.5f * Mathf.Deg2Rad;
             headlampShaderAngles[count] = new Vector4(Mathf.Cos(innerAngle), Mathf.Cos(outerAngle), Mathf.Sin(outerAngle), 0f);
@@ -435,14 +435,14 @@ internal static class BlackoutRule
         var cameraCount = Camera.allCamerasCount;
         if (headlampCameras.Length < cameraCount)
             Array.Resize(ref headlampCameras, cameraCount);
-
+            
         cameraCount = Camera.GetAllCameras(headlampCameras);
         for (var index = 0; index < cameraCount; index++)
         {
             var camera = headlampCameras[index];
             if (camera == null || !camera.isActiveAndEnabled || camera.cullingMask == 0)
                 continue;
-
+                
             var bounds = new Bounds(camera.transform.position, Vector3.zero);
             for (var clip = 0; clip < 2; clip++)
             {
@@ -458,7 +458,7 @@ internal static class BlackoutRule
     {
         if (headlampCameraBounds.Count == 0)
             return true;
-
+            
         var direction = new Vector2(data.z, data.w).normalized;
         var sideways = new Vector2(-direction.y, direction.x);
         var forwardExtent = settings.y * 0.5f;
@@ -466,21 +466,21 @@ internal static class BlackoutRule
         var center = new Vector2(data.x, data.y) + direction * forwardExtent;
         var extentX = Mathf.Abs(direction.x) * forwardExtent + Mathf.Abs(sideways.x) * sideExtent;
         var extentY = Mathf.Abs(direction.y) * forwardExtent + Mathf.Abs(sideways.y) * sideExtent;
-
+       
         foreach (var bounds in headlampCameraBounds)
         {
             var delta = (Vector2)bounds.center - center;
             var viewExtent = (Vector2)bounds.extents + Vector2.one * 0.05f;
-
+            
             if (Mathf.Abs(delta.x) > viewExtent.x + extentX || Mathf.Abs(delta.y) > viewExtent.y + extentY)
                 continue;
-
+                
             if (Mathf.Abs(Vector2.Dot(delta, direction)) > forwardExtent + viewExtent.x * Mathf.Abs(direction.x) + viewExtent.y * Mathf.Abs(direction.y))
                 continue;
-
+                
             if (Mathf.Abs(Vector2.Dot(delta, sideways)) > sideExtent + viewExtent.x * Mathf.Abs(sideways.x) + viewExtent.y * Mathf.Abs(sideways.y))
                 continue;
-
+                
             return true;
         }
         return false;
@@ -490,22 +490,22 @@ internal static class BlackoutRule
     {
         if (face.z <= 0f || face.w <= 0f)
             return false;
-
+            
         if (headlampCameraBounds.Count == 0)
             return true;
-
+            
         var position = new Vector2(face.x, face.y);
-
+        
         foreach (var bounds in headlampCameraBounds)
         {
             var min = (Vector2)bounds.min - Vector2.one * 0.05f;
             var max = (Vector2)bounds.max + Vector2.one * 0.05f;
             var closest = new Vector2(Mathf.Clamp(position.x, min.x, max.x), Mathf.Clamp(position.y, min.y, max.y));
-
+           
             if ((closest - position).sqrMagnitude <= face.w * face.w)
                 return true;
         }
-
+        
         return false;
     }
 
@@ -513,7 +513,7 @@ internal static class BlackoutRule
     {
         if (headlampRenderingFrame == Time.frameCount || !CanApplyBlackout() || !UseHeadlampShader)
             return;
-
+            
         headlampRenderingFrame = Time.frameCount;
         UpdateHeadlampShader();
     }
@@ -532,13 +532,13 @@ internal static class BlackoutRule
         var hasBlockers = false;
         for (var lamp = 0; lamp < count; lamp++)
             hasBlockers |= headlampShaderBlockerCounts[lamp] > 0f;
-
+            
         if (!hasBlockers)
             return;
 
         if (headlampVisibilityMaterial == null)
             headlampVisibilityMaterial = new Material(headlampMaterial);
-
+            
         if (headlampVisibilityTarget == null)
             headlampVisibilityTarget = new RenderTexture(HeadlampVisibilityResolution, HeadlampVisibilityResolution,0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear)
             {
@@ -547,7 +547,7 @@ internal static class BlackoutRule
                 useMipMap = false,
                 autoGenerateMips = false
             };
-
+            
         if (headlampVisibilityAtlas == null)
             headlampVisibilityAtlas = new RenderTexture(HeadlampVisibilityResolution * HeadlampVisibilityColumns, HeadlampVisibilityResolution * HeadlampVisibilityColumns, 0,RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear)
             {
@@ -556,10 +556,10 @@ internal static class BlackoutRule
                 useMipMap = false,
                 autoGenerateMips = false
             };
-
+            
         if (!headlampVisibilityTarget.IsCreated())
             headlampVisibilityTarget.Create();
-
+            
         if (!headlampVisibilityAtlas.IsCreated())
             headlampVisibilityAtlas.Create();
 
@@ -570,7 +570,7 @@ internal static class BlackoutRule
             {
                 if (headlampShaderBlockerCounts[lamp] <= 0f)
                     continue;
-
+                    
                 headlampVisibilityMaterial.SetInt("_HeadlampMaskIndex", lamp);
                 Graphics.Blit(null, headlampVisibilityTarget, headlampVisibilityMaterial, 1);
                 Graphics.CopyTexture(headlampVisibilityTarget, 0, 0, 0, 0,
@@ -823,13 +823,13 @@ internal static class BlackoutRule
     {
         if (!applied)
             return;
-
+            
         if (gameObject == null)
             return;
-
+            
         if (gameObject.GetComponent<AlwaysBrightVisualMarker>() == null)
             gameObject.AddComponent<AlwaysBrightVisualMarker>();
-
+            
         var material = GetUnlitMaterial();
         if (material == null)
             return;
@@ -869,12 +869,12 @@ internal static class BlackoutRule
     {
         if (!applied)
             return;
-
+        
         foreach (var renderer in UnityEngine.Object.FindObjectsOfType<SpriteRenderer>())
         {
             if (renderer == null || !renderer.gameObject.name.StartsWith("Blood", StringComparison.Ordinal) || ((Vector2)renderer.transform.position - position).sqrMagnitude > 0.04f)
                 continue;
-
+            
             ApplyToNewSpriteRenderer(renderer);
         }
     }
@@ -883,7 +883,7 @@ internal static class BlackoutRule
     {
         if (gameObject == null || (gameObject.name != "BloodOnWall" && gameObject.name != "BloodDrop") || gameObject.GetComponent<BlackoutBloodPropVisual>() != null)
             return;
-
+        
         gameObject.AddComponent<BlackoutBloodPropVisual>();
     }
 
@@ -909,20 +909,21 @@ internal static class BlackoutRule
     {
         if (!applied)
             return;
-
+        
         var material = GetScarfLitMaterial();
         if (material == null)
             return;
-
+        
         var line = scarf == null ? null : scarf.pointRenderer;
         if (line == null)
             return;
-
+        
         if (!originalLineMaterials.ContainsKey(line))
             originalLineMaterials.Add(line, line.sharedMaterial);
-
+        
         line.sharedMaterial = material;
     }
+
 
     private static void ApplyToNewParticleRenderer(ParticleSystemRenderer renderer)
     {
@@ -933,11 +934,11 @@ internal static class BlackoutRule
         var template = GetLitMaterial();
         if (template == null)
             return;
-
+        
         originalParticleMaterials.Add(renderer, renderer.sharedMaterial);
         var texture = GetMaterialTexture(renderer.sharedMaterial);
         texture ??= Texture2D.whiteTexture;
-
+        
         if (!particleLitMaterials.TryGetValue(texture, out var material))
         {
             material = new Material(template) { mainTexture = texture };
@@ -951,10 +952,10 @@ internal static class BlackoutRule
     {
         if (material == null)
             return null;
-
+        
         if (material.mainTexture != null)
             return material.mainTexture;
-
+        
         foreach (var property in material.GetTexturePropertyNames())
         {
             var texture = material.GetTexture(property);
@@ -969,11 +970,11 @@ internal static class BlackoutRule
     {
         if (scarfLitMaterial != null)
             return scarfLitMaterial;
-
+        
         var material = GetLitMaterial();
         if (material == null)
             return null;
-
+        
         scarfLitMaterial = new Material(material) { mainTexture = Texture2D.whiteTexture };
         return scarfLitMaterial;
     }
@@ -982,12 +983,12 @@ internal static class BlackoutRule
     {
         if (unlitMaterial != null)
             return unlitMaterial;
-
+        
         var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-
+       
         if (shader != null)
             unlitMaterial = new Material(shader);
-
+       
         return unlitMaterial;
     }
 
@@ -1598,6 +1599,20 @@ internal sealed class Headlamp : MonoBehaviour
 internal sealed class BlackoutFireLight : MonoBehaviour
 {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 internal sealed class BlackoutShadowCaster : MonoBehaviour;
 

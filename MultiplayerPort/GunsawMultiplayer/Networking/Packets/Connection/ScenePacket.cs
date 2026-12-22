@@ -7,7 +7,7 @@ internal readonly struct ScenePacket : IGamePacket
     internal ScenePacket(string scene) => Scene = scene ?? "";
 
     public PacketType Type => PacketType.Scene;
-
+    
     public DeliverySettings Settings => new (true, false, false);
 
     public void Write(ref PacketWriter writer) => writer.WriteUtf8(Scene);

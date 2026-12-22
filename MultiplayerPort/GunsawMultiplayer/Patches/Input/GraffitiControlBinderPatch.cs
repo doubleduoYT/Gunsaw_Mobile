@@ -5,6 +5,7 @@ using UnityEngine;
 [HarmonyPatch(typeof(ControlBinder), "Start")]
 internal static class GraffitiControlBinderPatch
 {
+    // TODO proper bind system
     private static void Postfix(ControlBinder __instance)
     {
         if (__instance.texts.ContainsKey(Controls.newControls[Controls.GRAFFITI]) ||

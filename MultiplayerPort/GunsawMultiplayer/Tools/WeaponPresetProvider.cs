@@ -98,7 +98,7 @@ public static class WeaponPresetProvider
     public static WeaponPreset FindWeaponPreset(string id)
     {
         if (string.IsNullOrEmpty(id)) return null;
-
+        
         return FindWeaponPreset(id, cache, p => p.name == id, p => NetworkAvatarUtilities.SpriteId(p.sprite) == id);
     }
 }

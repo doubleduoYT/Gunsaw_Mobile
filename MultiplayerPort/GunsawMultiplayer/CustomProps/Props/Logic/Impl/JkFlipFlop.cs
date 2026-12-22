@@ -78,14 +78,14 @@ internal sealed class JkFlipFlopRuntime : LogicRuntimeBase
         jHigh = false;
         kHigh = false;
         clockHigh = false;
-
+        
         if (!prevClock && clock)
         {
-            if (!j && k)
+            if (!j && k) 
                 q = false;
             else if (j && !k)
                 q = true;
-            else if (j && k)
+            else if (j && k) 
                 q = !q;
         }
 

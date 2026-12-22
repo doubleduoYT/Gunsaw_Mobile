@@ -4,6 +4,7 @@ using HarmonyLib;
 using TMPro;
 using UnityEngine.EventSystems;
 
+// Stores constants to use across all patches and precaches them
 public static class Controls
 {
     public static readonly string[] newControls = new string[] { "Open chat", "Close chat", "See players", "Markers", "Whine", "Graffiti", "Headlamp", "Emotes" };
@@ -30,6 +31,7 @@ public static class Controls
     }
 }
 
+// Adding GameObject of controls and their value in ControlBinder.texts, also sets default values of PlayerPrefs if it missing
 [HarmonyPatch(typeof(ControlBinder), "Start")]
 internal static class ControlsGoCreator
 {
@@ -42,6 +44,8 @@ internal static class ControlsGoCreator
             GunsawMultiplayerPlugin.LogInfo("Unable to create controls");
             return;
         }
+        // Creating clone of original fields, because new fields will get set as a children of original
+        //thus if we clone original, we clone childrens too
         GameObject fieldBase = UnityEngine.Object.Instantiate(fieldOrigianl);
         GameObject labelBase = UnityEngine.Object.Instantiate(labelOrigianl);
 
@@ -72,8 +76,10 @@ internal static class ControlsGoCreator
 
         __instance.UpdateBindings();
     }
+
 }
 
+// Set default values
 [HarmonyPatch(typeof(ControlBinder), "ResetBinds")]
 internal static class ControlsResetPatch
 {
@@ -85,6 +91,7 @@ internal static class ControlsResetPatch
     }
 }
 
+// Add instances of keys into PlayerScript.keys and Controls.keys
 [HarmonyPatch(typeof(PlayerScript), "Awake")]
 internal static class ControlsAdder
 {
@@ -108,7 +115,7 @@ internal static class ControlsBindingSyncPatch
         for (int i = 0; i < settings.Length; i++)
         {
             var ki = settings[i];
-            if (PlayerPrefs.HasKey(ki))
+            if (PlayerPrefs.HasKey(ki)) 
                 Controls.keys[i] = (KeyCode) PlayerPrefs.GetInt(ki);
         }
     }

@@ -5,7 +5,7 @@ internal sealed class ReliableChannel
     private const int InitRetryMs = 250;
     private const int MinRetryMs = 25;
     private const int MaxRetryMs = 1000;
-
+    
     private const int MaxAttempts = 30;
     private const int MaxReceivedIds = 512;
     private const int MaxPendingPacketsPerTarget = 1024;
@@ -273,13 +273,13 @@ internal sealed class ReliableChannel
         pending.Remove(sequenceId);
         var targetId = packet.Packet.TargetId;
         pendingBytes -= packet.Packet.WireLength;
-
+        
         var targetBytes = pendingBytesByTarget[targetId] - packet.Packet.WireLength;
         if (targetBytes == 0)
             pendingBytesByTarget.Remove(targetId);
-        else
+        else 
             pendingBytesByTarget[targetId] = targetBytes;
-
+        
         var count = pendingByTarget[targetId] - 1;
         if (count == 0) pendingByTarget.Remove(targetId);
         else pendingByTarget[targetId] = count;

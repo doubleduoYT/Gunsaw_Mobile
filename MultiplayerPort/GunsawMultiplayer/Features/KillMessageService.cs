@@ -56,7 +56,7 @@ internal static class KillMessageService
         if (cause == PlayerDeathCause.Drowning || cause == PlayerDeathCause.Suffocation) return "drowning";
         return hasKiller ? (hasWeapon ? "player_kill" : "player_kill_no_weapon") : "unknown";
     }
-
+    
     private static void Load()
     {
         if (loaded) return;

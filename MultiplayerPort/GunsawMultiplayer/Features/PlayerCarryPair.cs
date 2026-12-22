@@ -32,7 +32,7 @@ internal sealed class PlayerCarryPair
     private readonly NetworkAvatarTransformOrder physicsOrder = new();
     private readonly Dictionary<SpriteRenderer, (int Layer, int Order)> carrierArmSorting = new();
     private Vector2 releaseVelocity;
-
+    
     internal string Prompt { get; private set; } = "";
     internal bool IsLocalCarrier => carrying && carrierId == MultiplayerSession.LocalPeerId;
     internal bool IsCarriedPeer(ushort peerId) => carrying && targetId == peerId;
@@ -42,6 +42,7 @@ internal sealed class PlayerCarryPair
     internal bool MustLockRemoteCarryPose(BodyScript body) =>
         carrying && body != null && body == BodyForPeer(targetId) &&
         NetworkAvatarManager.IsRemoteAvatarBody(body);
+
 
     internal PlayerCarryPair(ushort carrier, ushort target, bool pending = false)
     {
@@ -132,7 +133,7 @@ internal sealed class PlayerCarryPair
     internal void PreBodyFixedUpdate(BodyScript body)
     {
         if (!carrying || body == null || body != BodyForPeer(targetId)) return;
-
+        
         body.shockTime = Mathf.Max(body.shockTime, 0.5f);
 
         if (targetPoses.ContainsKey(body) && body.controlState == BodyScript.RagdollState.FullControl)
@@ -323,7 +324,7 @@ internal sealed class PlayerCarryPair
             var transform = part.Body.transform;
             physicsPoses[transform] = new Pose(new Vector3(position.x, position.y, transform.position.z), Quaternion.Euler(0f, 0f, part.Body.rotation));
         }
-
+        
         foreach (var transform in physicsOrder.Update(physicsPoses))
         {
             var pose = physicsPoses[transform];
@@ -535,7 +536,7 @@ anchor + (Vector2)(poseRotation * offset);
     private void ForceSwitchDirectionPreservePose(BodyScript body)
     {
         if (body == null) return;
-
+        
         var rigidbodies = body.GetComponentsInChildren<Rigidbody2D>(true);
         var positions = new Vector2[rigidbodies.Length];
         var rotations = new float[rigidbodies.Length];
@@ -572,7 +573,7 @@ anchor + (Vector2)(poseRotation * offset);
         var scale = body.transform.localScale;
         scale.x = -scale.x;
         body.transform.localScale = scale;
-
+        
         for (var i = 0; i < rigidbodies.Length; i++)
         {
             var rb = rigidbodies[i];
@@ -701,7 +702,7 @@ anchor + (Vector2)(poseRotation * offset);
             if (pair.Key != null && pair.Key.isRight != pair.Value)
                 ForceSwitchDirectionPreservePose(pair.Key);
         targetOriginalDirections.Clear();
-
+        
         foreach (var pair in targetArmsOriginalLocalPosition)
         {
             var body = pair.Key;
@@ -712,7 +713,7 @@ anchor + (Vector2)(poseRotation * offset);
                 body.Arms.localRotation = localRotation;
             if (targetArmsOriginalLocalScale.TryGetValue(body, out var localScale))
                 body.Arms.localScale = localScale;
-
+            
             if (body.limbs == null) continue;
             foreach (var limb in body.limbs)
             {
@@ -796,6 +797,7 @@ anchor + (Vector2)(poseRotation * offset);
             part.Body.bodyType = RigidbodyType2D.Dynamic;
         }
     }
+
 
     private struct CarryBodyPart
     {

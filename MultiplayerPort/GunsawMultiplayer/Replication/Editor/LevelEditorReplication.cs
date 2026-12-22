@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Idk why this feature was removed from LE+, but I've been asked a couple of times to add it
 internal sealed class LevelEditorReplication : MonoBehaviour
 {
     private static LevelEditorReplication? instance;
@@ -74,22 +75,22 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         {
             if (instance == null || instance.applying)
                 return true;
-
+            
             if (instance.leaving && ReferenceEquals(instance.editor, LevelEditor.main))
                 return false;
-
-            if (IsLocalEditor)
+            
+            if (IsLocalEditor) 
                 return true;
 
             if (instance.permissionsUi?.IsOpen == true)
                 return false;
-
+            
             if (instance.editor == null || !ReferenceEquals(instance.editor, LevelEditor.main))
                 return !MultiplayerSession.IsActive || MultiplayerSession.IsHosting;
-
-            if (!MultiplayerSession.IsActive)
+            
+            if (!MultiplayerSession.IsActive) 
                 return true;
-
+            
             return !instance.failed && instance.ready && !instance.closing && (MultiplayerSession.IsHosting || instance.document.CanEdit(MultiplayerSession.LocalPeerId));
         }
     }
@@ -99,42 +100,42 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     internal static bool CanSave(LevelEditor value)
     {
-        if (instance != null && instance.leaving && ReferenceEquals(instance.editor, value))
+        if (instance != null && instance.leaving && ReferenceEquals(instance.editor, value)) 
             return false;
-
+        
         return !MultiplayerSession.IsActive || MultiplayerSession.IsHosting || IsLocalEditor && ReferenceEquals(value, LevelEditor.main) ||
             instance != null && ReferenceEquals(instance.editor, value) && instance.ready;
     }
 
     internal static bool RequestLeave(LevelEditor value, bool playtest)
     {
-        if (IsLocalEditor || instance == null || !MultiplayerSession.IsActive)
+        if (IsLocalEditor || instance == null || !MultiplayerSession.IsActive) 
             return true;
-
-        if (instance.editor != value && !instance.Reset(value))
+        
+        if (instance.editor != value && !instance.Reset(value)) 
             return false;
-
+        
         return instance.TryLeave(playtest);
     }
 
     internal static bool PrepareSceneChange()
     {
-        if (instance == null)
+        if (instance == null) 
             return true;
-
+        
         if (instance.editor == null)
         {
-            if (!MultiplayerSession.IsActive && !IsLocalEditor)
+            if (!MultiplayerSession.IsActive && !IsLocalEditor) 
                 return true;
-
+            
             var current = LevelEditor.main;
             if (current == null || current.gameObject.scene.name != "LevelEditor")
                 return true;
-
-            if (!instance.Reset(current))
+            
+            if (!instance.Reset(current)) 
                 return false;
         }
-
+        
         return instance.PrepareToLeave();
     }
 
@@ -142,15 +143,15 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     internal static void Enqueue(ushort peer, PeerState connection, IGamePacket packet, int size)
     {
-        if (incoming.Count >= 2048)
+        if (incoming.Count >= 2048) 
             return;
-
+        
         if (Interlocked.Add(ref incomingBytes, size) > 2L * MaxBufferedBytes)
         {
             Interlocked.Add(ref incomingBytes, -size);
             return;
         }
-
+        
         incoming.Enqueue((peer, connection, packet, size));
     }
 
@@ -162,9 +163,9 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         if (IsLocalEditor || (!MultiplayerSession.IsHosting && !MultiplayerSession.IsConnected) || current == null || current.gameObject.scene.name != "LevelEditor")
         {
             var localEditor = IsLocalEditor && current != null && current.gameObject.scene.name == "LevelEditor" ? current : null;
-            if (!ReferenceEquals(editor, localEditor) && !Reset(localEditor))
+            if (!ReferenceEquals(editor, localEditor) && !Reset(localEditor)) 
                 return;
-
+           
             while (incoming.TryDequeue(out var item))
             {
                 Interlocked.Add(ref incomingBytes, -item.Size);
@@ -179,58 +180,58 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             }
             return;
         }
-
-        if ((editor != current || localEditing) && !Reset(current))
+        
+        if ((editor != current || localEditing) && !Reset(current)) 
             return;
-
+        
         if (epoch != MultiplayerSession.CurrentSceneEpoch)
         {
             PrepareToLeave();
             return;
         }
-
+        
         if (Time.frameCount < captureAfterFrame)
             return;
-
+        
         try
         {
             InstallLock();
             if (leaving)
                 return;
-
+            
             for (var i = 0; i < 256 && incoming.TryDequeue(out var item); i++)
             {
                 Interlocked.Add(ref incomingBytes, -item.Size);
                 if (ReferenceEquals(item.Connection, MultiplayerSession.GetPeer(item.Peer)))
                     Receive(item.Peer, item.Connection, item.Packet, item.Size);
             }
-
+            
             if (failed)
             {
                 TickClosing();
                 UpdateLockPresentation();
                 return;
             }
-
+            
             if (!ready)
             {
                 RequestSnapshot();
                 return;
             }
-
+            
             SendCursor();
-
-            if (buffered.Count != 0 && Time.unscaledTime - gapSince > 0.75f)
+            
+            if (buffered.Count != 0 && Time.unscaledTime - gapSince > 0.75f) 
                 RequestSnapshot();
-
+            
             if (!CanEdit && permissionsUi?.IsOpen != true)
                 NavigateReadOnly();
-
+            
             if (Time.unscaledTime >= nextTick)
             {
                 nextTick = Time.unscaledTime + 0.1f;
-
-                if (MultiplayerSession.IsHosting)
+                
+                if (MultiplayerSession.IsHosting) 
                     CommitLocal();
                 else if (pending == null && document.CanEdit(MultiplayerSession.LocalPeerId))
                     Propose();
@@ -240,18 +241,18 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                     pendingSince = Time.unscaledTime;
                 }
             }
-
+            
             if (MultiplayerSession.IsHosting && Time.unscaledTime >= nextDigest)
             {
                 nextDigest = Time.unscaledTime + 2f;
                 MultiplayerSession.Send(new EditorChecksumPacket(epoch, document.Session, document.Revision, document.Checksum()));
             }
-
+            
             foreach (var peer in cursors.Where(pair => Time.unscaledTime - pair.Value.Updated > 3f).Select(pair => pair.Key).ToArray())
             {
                 RemoveCursor(peer);
             }
-
+            
             if (MultiplayerSession.IsHosting)
             {
                 var connections = new HashSet<PeerState?>(MultiplayerSession.PeerIds().Select(MultiplayerSession.GetPeer));
@@ -260,14 +261,14 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                 foreach (var peer in processed.Keys.Where(peer => !connections.Contains(peer)).ToArray())
                     processed.Remove(peer);
             }
-
+            
             if (Time.unscaledTime >= nextCheckpoint && checkpointRevision != document.Revision)
             {
                 nextCheckpoint = Time.unscaledTime + 30f;
-                if (SaveCheckpoint())
+                if (SaveCheckpoint()) 
                     checkpointRevision = document.Revision;
             }
-
+            
             TickClosing();
             UpdateLockPresentation();
         }
@@ -282,22 +283,22 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private bool Reset(LevelEditor? value)
     {
-        if (!leaving && NeedsRecovery() && !TryPreserveRecovery())
+        if (!leaving && NeedsRecovery() && !TryPreserveRecovery()) 
             return false;
-
-        if (lockControl != null)
+        
+        if (lockControl != null) 
             Destroy(lockControl.gameObject);
-
+        
         permissionsUi?.Destroy();
         permissionsUi = null;
         lockCaption = null;
         lockIcon = null;
         editor = value;
         localEditing = editor != null && IsLocalEditor;
-
-        if (editor != null && editor.level == null)
+      
+        if (editor != null && editor.level == null) 
             editor.level = new Level();
-
+        
         objects.Clear();
         ClearCursorNames();
         cursors.Clear();
@@ -322,15 +323,15 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         checkpointRevision = -1;
         nextCheckpoint = 0f;
         gapSince = 0f;
-
+        
         if (editor != null && MultiplayerSession.IsHosting)
             MultiplayerSession.NoteHostSceneHandle(editor.gameObject.scene.handle);
-
+       
         epoch = MultiplayerSession.CurrentSceneEpoch;
-
+        
         if (editor != null && MultiplayerSession.IsHosting)
             ready = true;
-
+        
         return true;
     }
 
@@ -339,7 +340,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         var result = new Dictionary<Guid, LevelPart>();
         if (editor == null)
             return result;
-
+        
         CustomPropEditorController.Ensure(editor).SynchronizeForReplication();
         var known = objects.Where(pair => pair.Value != null).ToDictionary(pair => pair.Value.GetInstanceID(), pair => pair.Key);
         var partUids = new HashSet<string>();
@@ -353,11 +354,11 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             var part = CopyPart(component.part);
             part.pos = child.position;
             part.rot = Mathf.Round(child.eulerAngles.z * 1000f) / 1000f % 360f;
-
+           
             var renderer = child.GetComponent<SpriteRenderer>();
-            if (renderer != null && renderer.drawMode == SpriteDrawMode.Tiled)
+            if (renderer != null && renderer.drawMode == SpriteDrawMode.Tiled) 
                 part.size = renderer.size;
-
+            
             result.Add(id, part);
         }
         return result;
@@ -375,15 +376,15 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             if (pendingIds.Contains(pair.Key) || !EditorDocument.Same(exists ? old.Part : null, pair.Value) || !old.Scale.Equals(scale))
                 changes.Add(new EditorObjectChange(pair.Key, exists ? old.Version : 0, pair.Value, scale));
         }
-
+       
         foreach (var old in document.Objects.Values)
             if (!local.ContainsKey(old.Id))
                 changes.Add(new EditorObjectChange(old.Id, old.Version, null));
-
+     
         foreach (var id in pendingIds)
             if (!local.ContainsKey(id) && !document.Objects.ContainsKey(id))
                 changes.Add(new EditorObjectChange(id, 0, null));
-
+       
         var envChanged = pending.HasValue && pending.Value.Environment != null || !EditorDocument.SameEnvironment(editor!.level, document.Environment);
         var env = envChanged ? CopyEnvironment(editor!.level) : null;
         var edit = new EditorEditPacket(epoch, document.Session, document.Revision, request, env, [.. changes]);
@@ -414,7 +415,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         var edit = CaptureChanges(nextRequest + 1);
         if (edit.Changes.Length == 0 && edit.Environment == null)
             return;
-
+        
         nextRequest = edit.Request;
         pending = edit;
         pendingSince = Time.unscaledTime;
@@ -423,13 +424,13 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private void CommitLocal()
     {
-        if (failed || editor == null || Time.frameCount < captureAfterFrame)
+        if (failed || editor == null || Time.frameCount < captureAfterFrame) 
             return;
-
+        
         var edit = CaptureChanges();
         if (edit.Changes.Length == 0 && edit.Environment == null)
             return;
-
+        
         Commit(edit, MultiplayerSession.LocalPeerId);
     }
 
@@ -446,7 +447,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (failed && packet is not EditorClosePacket && packet is not EditorCloseReadyPacket)
             return;
-
+        
         switch (packet)
         {
             case EditorCursorPacket cursor:
@@ -479,7 +480,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         if (!ready || float.IsNaN(cursor.Position.x) || float.IsInfinity(cursor.Position.x) ||
             float.IsNaN(cursor.Position.y) || float.IsInfinity(cursor.Position.y) || NetworkAvatarManager.knownCharacterPrefabs.All(path => NetworkWireId.FromString(path) != cursor.CharacterPrefabId))
             return;
-
+        
         var id = MultiplayerSession.IsHosting ? peer : cursor.Peer;
         if (id == MultiplayerSession.LocalPeerId || !MultiplayerSession.TryGetPeerSession(id, out var connection, out var session) ||
             !MultiplayerSession.IsHosting && cursor.SessionSequence != session) return;
@@ -506,23 +507,23 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (edit.Session != document.Session || !ready || failed)
             return;
-
+        
         CommitLocal();
-
+        
         if (processed.TryGetValue(connection, out var previous) && edit.Request <= previous)
         {
             SendSnapshot(peer, edit.Request);
             return;
         }
-
+        
         processed[connection] = edit.Request;
-
+        
         if (!allowedPeers.TryGetValue(peer, out var access) || !ReferenceEquals(access, connection) || !ReferenceEquals(connection, MultiplayerSession.GetPeer(peer)) || !document.CanApply(peer, edit) || !ValidateParts(edit.Changes))
         {
             SendSnapshot(peer, edit.Request);
             return;
         }
-
+        
         ApplyWorld(edit.Changes, edit.Environment, false);
         Commit(edit, peer);
     }
@@ -531,22 +532,22 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         foreach (var change in changes)
         {
-            if (change.Part == null)
+            if (change.Part == null) 
                 continue;
-
-            if (change.Part.path == "MP/CustomProp")
+            
+            if (change.Part.path == "MP/CustomProp") // hardcode alert
             {
                 if (!CustomPropEditorController.CanReplicate(change.Part))
                     return false;
             }
-
+            
             else
             {
                 var path = change.Part.path;
                 var prefab = Resources.Load<GameObject>("Editor/" + path);
-                if (prefab == null)
+                if (prefab == null) 
                     return false;
-
+                
                 NetworkAvatarUtilities.ReleaseCustomCharacterTemplate(path, prefab);
             }
         }
@@ -557,19 +558,19 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (ready && snapshot.Session == document.Session && snapshot.Revision < document.Revision)
             return;
-
-        if (acceptedSession != Guid.Empty && snapshot.Session != acceptedSession)
+        
+        if (acceptedSession != Guid.Empty && snapshot.Session != acceptedSession) 
             return;
-
+        
         if (ready && snapshot.Session == document.Session && snapshot.Revision == document.Revision &&
             snapshot.Checksum == document.Checksum() && (!pending.HasValue || snapshot.Request != pending.Value.Request)) return;
-
+       
         var candidate = new EditorDocument();
         candidate.Restore(snapshot);
-
+        
         if (candidate.Checksum() != snapshot.Checksum || !ValidateParts(snapshot.Changes))
             throw new InvalidDataException("Editor snapshot cannot be reproduced with installed props.");
-
+      
         var rebase = RebaseLocal(candidate);
         if (rebase.Conflicts || !ready && editor!.transform.childCount > 0) SaveRecovery();
         deferredDraft = (candidate.BasisFor(rebase.Edit), rebase.Edit);
@@ -578,19 +579,19 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         RestoreDraft(rebase.Edit);
         acceptedSession = snapshot.Session;
         ready = true;
-
-        if (pending.HasValue && (snapshot.Request == pending.Value.Request || candidate.Contains(pending.Value)))
+      
+        if (pending.HasValue && (snapshot.Request == pending.Value.Request || candidate.Contains(pending.Value))) 
             pending = null;
-
+        
         foreach (var revision in buffered.Where(pair => pair.Key <= document.Revision || pair.Value.Packet.Session != document.Session).Select(pair => pair.Key).ToArray())
             buffered.Remove(revision);
-
+        
         ApplyBuffered();
         nextResync = Time.unscaledTime + 1f;
-
-        if (!rebase.Conflicts)
+     
+        if (!rebase.Conflicts) 
             editor!.SetInfoText(!document.CanEdit(MultiplayerSession.LocalPeerId) ? "Editor synced. Editing access is denied." : "Editor synced.");
-
+       
         if (initialClose.HasValue)
         {
             var close = initialClose.Value;
@@ -603,7 +604,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (!ready || checksum.Session != document.Session)
             return;
-
+        
         if (checksum.Revision > document.Revision && buffered.Count == 0 || checksum.Revision == document.Revision && checksum.Checksum != document.Checksum())
             RequestSnapshot();
     }
@@ -615,10 +616,10 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             BufferCommit(commit, size);
             return;
         }
-
-        if (commit.Session != document.Session || commit.Revision <= document.Revision)
+        
+        if (commit.Session != document.Session || commit.Revision <= document.Revision) 
             return;
-
+        
         if (commit.Revision != document.Revision + 1)
         {
             BufferCommit(commit, size);
@@ -630,9 +631,9 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private void BufferCommit(EditorCommitPacket commit, int size)
     {
-        if (buffered.Count == 0)
+        if (buffered.Count == 0) 
             gapSince = Time.unscaledTime;
-
+        
         if (buffered.Count < 512 && buffered.Values.Sum(value => (long)value.Size) + size <= MaxBufferedBytes)
             buffered[commit.Revision] = (commit, size);
     }
@@ -650,12 +651,12 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (deferredDraft.HasValue)
             return deferredDraft.Value.Base.Rebase(deferredDraft.Value.Edit, target, pending);
-
+        
         var local = CaptureChanges();
-
-        if (!ready)
+        
+        if (!ready) 
             return (new EditorEditPacket(epoch, target.Session, target.Revision, 0, null, []), false);
-
+       
         return document.Rebase(local, target, pending);
     }
 
@@ -665,9 +666,9 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             deferredDraft = (document.BasisFor(draft), draft);
         else
         {
-            if (HasChanges(draft))
+            if (HasChanges(draft)) 
                 ApplyWorld(draft.Changes, draft.Environment, false);
-
+            
             deferredDraft = null;
         }
         CaptureChanges();
@@ -680,19 +681,19 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         var basis = deferredDraft.HasValue ? deferredDraft.Value.Base : document.BasisFor(local);
         var target = document.BasisFor(local);
         target.Apply(commit);
-
+    
         var rebase = basis.Rebase(local, target, own ? pending : null);
         if (rebase.Conflicts || !commit.AllowedEditors.Contains(MultiplayerSession.LocalPeerId) && document.CanEdit(MultiplayerSession.LocalPeerId) && HasLocalChanges())
             SaveRecovery();
-
+        
         deferredDraft = (target.BasisFor(rebase.Edit), rebase.Edit);
         ApplyWorld(commit.Changes, commit.Environment, false);
         document.Apply(commit);
         RestoreDraft(rebase.Edit);
-
+       
         if (own)
             pending = null;
-
+        
         if (document.Checksum() != commit.Checksum)
             RequestSnapshot();
     }
@@ -705,56 +706,56 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             var selectionChanged = false;
             if (snapshot)
             {
-                foreach (var child in editor!.transform.Cast<Transform>().ToArray())
+                foreach (var child in editor!.transform.Cast<Transform>().ToArray()) 
                     Remove(child.GetComponent<LevelPartGame>());
-
+                
                 objects.Clear();
             }
             foreach (var change in changes)
             {
                 objects.TryGetValue(change.Id, out var component);
-
+              
                 if (component != null && component.gameObject == editor!.currentlySelected)
                     selectionChanged = true;
-
+               
                 if (change.Part == null)
                 {
                     Remove(component);
                     objects.Remove(change.Id);
                     continue;
                 }
-
+                
                 if (component != null && component.part.path != change.Part.path)
                 {
                     Remove(component);
                     component = null;
                 }
-
-                if (change.Part.path == "MP/CustomProp")
+              
+                if (change.Part.path == "MP/CustomProp") // hardcode alert
                     component = CustomPropEditorController.Ensure(editor!).ApplyReplicatedPart(component, CopyPart(change.Part));
                 else
                 {
                     if (component == null)
                     {
                         var prefab = Resources.Load<GameObject>("Editor/" + change.Part.path);
-                        if (prefab == null)
+                        if (prefab == null) 
                             throw new InvalidDataException("Missing editor prefab: " + change.Part.path);
-
+                     
                         try { component = Instantiate(prefab, editor!.transform).GetComponent<LevelPartGame>(); }
                         finally { NetworkAvatarUtilities.ReleaseCustomCharacterTemplate(change.Part.path, prefab); }
                     }
-
+              
                     component.part = CopyPart(change.Part);
                     component.transform.position = change.Part.pos;
                     component.transform.rotation = Quaternion.Euler(0, 0, change.Part.rot);
-
+                    
                     var renderer = component.GetComponent<SpriteRenderer>();
-                    if (renderer != null && renderer.drawMode == SpriteDrawMode.Tiled)
+                    if (renderer != null && renderer.drawMode == SpriteDrawMode.Tiled) 
                         renderer.size = change.Part.size;
-
+              
                     if (component.fullName == "Colored Lamp")
                         LevelLoader.UpdateLampColor(component.gameObject, change.Part.force.x, LevelLoader.HexToColor(change.Part.team));
-
+                   
                     if (component.CompareTag("Backwall") && renderer != null)
                     {
                         var color = renderer.color;
@@ -767,7 +768,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                     component.gameObject.SetActive(true);
                 objects[change.Id] = component;
             }
-
+        
             if (environment != null)
             {
                 editor!.level.lightColor = environment.lightColor;
@@ -776,15 +777,15 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                 editor.UpdateBackground();
                 editor.UpdateSliders();
             }
-
+       
             editor!.UpdateLighting();
-
+           
             if (editor.currentlySelected == null || !editor.currentlySelected.activeSelf)
             {
                 editor.currentlySelected = null;
                 editor.objMenu.SetActive(false);
             }
-            else if (selectionChanged)
+            else if (selectionChanged) 
                 RefreshInspector();
             LevelEditorPlusCompatibility.RefreshSelection(editor);
         }
@@ -797,13 +798,13 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         RefreshField(editor.posXField, component.transform.position.x.ToString());
         RefreshField(editor.posYField, component.transform.position.y.ToString());
         RefreshField(editor.rotField, component.transform.eulerAngles.z.ToString());
-
+       
         if (component.part.path == PaperNoteData.Path || component.GetComponent<CustomPropMarker>() != null)
         {
             CustomPropEditorController.Ensure(editor).RefreshReplicatedInspector(component);
             return;
         }
-
+       
         var part = component.part;
         RefreshField(editor.sizeXField, component.showSize ? part.size.x.ToString() : "--");
         RefreshField(editor.sizeYField, component.showSize ? part.size.y.ToString() : "--");
@@ -822,13 +823,13 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private void Remove(LevelPartGame? component)
     {
-        if (component == null)
+        if (component == null) 
             return;
-
+        
         CustomPropEditorController.Ensure(editor!).ForgetReplicatedPart(component);
-
+       
         LevelEditorPlusCompatibility.ForgetSelection(editor!, component.gameObject);
-
+       
         component.gameObject.SetActive(false);
         component.transform.SetParent(null);
         Destroy(component.gameObject);
@@ -838,7 +839,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (MultiplayerSession.IsHosting || Time.unscaledTime < nextResync)
             return;
-
+        
         nextResync = Time.unscaledTime + 2f;
         MultiplayerSession.Send(new EditorSnapshotRequestPacket(epoch), MultiplayerSession.HostPeerId);
     }
@@ -860,12 +861,12 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private void FlushInspector()
     {
-        if (editor == null)
+        if (editor == null) 
             return;
-
+        
         var previous = applying;
         applying = true;
-
+      
         try
         {
             foreach (var field in new[] { editor.posXField, editor.posYField, editor.rotField, editor.sizeXField, editor.sizeYField, editor.forceXField, editor.forceYField, editor.idField, editor.tarIdField, editor.teamField })
@@ -875,7 +876,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         }
         finally
         {
-            applying = previous;
+            applying = previous; 
         }
     }
 
@@ -891,23 +892,23 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                 editor!.SetInfoText("Sync stopped. Save the level and return to the menu.");
                 return false;
             }
-
+            
             return TryPreserveRecovery();
         }
-
-        if (!ready)
+        
+        if (!ready) 
             return !playtest;
-
+        
         if (closing)
             return false;
-
+        
         if (pending.HasValue || HasLocalChanges())
         {
             if (document.CanEdit(MultiplayerSession.LocalPeerId) && !pending.HasValue)
                 Propose();
             else if (!document.CanEdit(MultiplayerSession.LocalPeerId) && !pending.HasValue)
                 return TryPreserveRecovery();
-
+            
             editor!.SetInfoText("Awaiting for the host to confirm edits...");
             return false;
         }
@@ -916,12 +917,12 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private bool PrepareToLeave()
     {
-        if (leaving)
+        if (leaving) 
             return true;
-
-        if (Time.frameCount < captureAfterFrame)
+        
+        if (Time.frameCount < captureAfterFrame) 
             return false;
-
+        
         try
         {
             FlushInspector();
@@ -932,10 +933,10 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             failed = true;
             GunsawMultiplayerPlugin.LogInfo("Could not capture editor before leaving: " + e);
         }
-
-        if (NeedsRecovery() && !TryPreserveRecovery())
+        
+        if (NeedsRecovery() && !TryPreserveRecovery()) 
             return false;
-
+        
         leaving = true;
         return true;
     }
@@ -944,29 +945,29 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (!ready)
         {
-            if (!initialClose.HasValue || packet.Transition > initialClose.Value.Transition || packet.Transition == initialClose.Value.Transition && !packet.Closing)
+            if (!initialClose.HasValue || packet.Transition > initialClose.Value.Transition || packet.Transition == initialClose.Value.Transition && !packet.Closing) 
                 initialClose = packet;
-
+            
             if (failed)
             {
                 var close = initialClose.Value;
                 if (close.Closing && TryPreserveRecovery())
                     MultiplayerSession.Send(new EditorCloseReadyPacket(close.Epoch, close.Session, close.Transition, 0, document.Checksum(), true), MultiplayerSession.HostPeerId);
             }
-            else
+            else 
                 RequestSnapshot();
-
+            
             return;
         }
-
+        
         if (packet.Session != document.Session || packet.Transition < transition || packet.Transition == transition && !closing && packet.Closing)
             return;
-
+        
         FlushInspector();
         transition = packet.Transition;
         closing = packet.Closing;
         nextCloseSend = 0f;
-
+        
         editor!.SetInfoText(closing ? "Host is closing the editor. Finishing local edits..." : "Editor close cancelled.");
     }
 
@@ -974,29 +975,29 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (!closing || Time.frameCount < captureAfterFrame)
             return;
-
+        
         if (Time.unscaledTime < nextCloseSend)
             return;
-
+        
         nextCloseSend = Time.unscaledTime + 1f;
         var recovered = failed || !document.CanEdit(MultiplayerSession.LocalPeerId) && HasLocalChanges();
-
+        
         if (recovered)
         {
-            if (!TryPreserveRecovery())
+            if (!TryPreserveRecovery()) 
                 return;
         }
         else if (pending.HasValue || HasLocalChanges() || buffered.Count != 0)
             return;
-
+        
         MultiplayerSession.Send(new EditorCloseReadyPacket(epoch, document.Session, transition, document.Revision, document.Checksum(), recovered), MultiplayerSession.HostPeerId);
     }
 
     private bool NeedsRecovery()
     {
-        if (failed || pending.HasValue || deferredDraft.HasValue)
+        if (failed || pending.HasValue || deferredDraft.HasValue) 
             return true;
-
+        
         return editor != null ? HasLocalChanges() : cachedDraft.HasValue && HasChanges(cachedDraft.Value);
     }
 
@@ -1005,7 +1006,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         Dictionary<Guid, LevelPart> local;
         Level environment;
         bool captured;
-
+        
         try
         {
             captured = editor != null && !deferredDraft.HasValue;
@@ -1024,16 +1025,16 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         {
             foreach (var change in draft.Value.Changes)
             {
-                if (change.Part == null)
+                if (change.Part == null) 
                     local.Remove(change.Id);
-                else
+                else 
                     local[change.Id] = CopyPart(change.Part);
             }
-
+            
             if (draft.Value.Environment != null)
                 environment = CopyEnvironment(draft.Value.Environment);
         }
-
+        
         environment.parts = [.. local.OrderBy(pair => pair.Key).Select(pair => pair.Value)];
         return environment;
     }
@@ -1075,9 +1076,9 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                 savedRecoveryPath = "";
                 savedClipboardCode = code;
                 recoveryPreserved = true;
-                if (editor != null)
+                if (editor != null) 
                     editor.SetInfoText("Recovery copied to clipboard. Paste it into a file after leaving.");
-
+               
                 return true;
             }
             catch (Exception clipboardException)
@@ -1086,7 +1087,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                 GunsawMultiplayerPlugin.LogInfo("Could not export editor recovery: " + clipboardException);
                 if (editor != null)
                     editor.SetInfoText("Could not preserve edits. Export the level before leaving.");
-
+                
                 return false;
             }
         }
@@ -1096,7 +1097,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (lockControl != null)
             return;
-
+        
         var controls = Resources.FindObjectsOfTypeAll<Selectable>()
             .Where(control => control.gameObject.scene == editor!.gameObject.scene && (control is Toggle || control is Button))
             .ToArray();
@@ -1104,7 +1105,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             ?? controls.FirstOrDefault(ControlsLighting);
         if (source == null)
             return;
-
+        
         lockControl = Instantiate(source, source.transform.parent);
         lockControl.name = "Multiplayer Editor Lock";
         lockControl.transform.SetSiblingIndex(source.transform.GetSiblingIndex() + 1);
@@ -1116,7 +1117,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         {
             var sourceCaption = source.transform.parent.GetComponentsInChildren<TMP_Text>(true)
                 .FirstOrDefault(label => label.transform.parent == source.transform.parent && IsLightingCaption(label));
-
+          
             if (sourceCaption != null)
             {
                 lockCaption = Instantiate(sourceCaption, lockControl.transform, false);
@@ -1128,20 +1129,20 @@ internal sealed class LevelEditorReplication : MonoBehaviour
                 lockCaption.raycastTarget = false;
             }
         }
-
+      
         lockIcon = lockControl.GetComponentsInChildren<Image>(true)
             .FirstOrDefault(image => image.sprite != null && image.sprite.name == "lightEdit");
-
+      
         if (lockIcon != null)
         {
             var pixelsPerUnit = lockIcon.sprite.pixelsPerUnit;
             lockSprite = EmbeddedSpriteLoader.Load("GunsawMultiplayer.Assets.UI.editor-lock.png", pixelsPerUnit, Vector2.one * 0.5f);
             unlockSprite = EmbeddedSpriteLoader.Load("GunsawMultiplayer.Assets.UI.editor-unlock.png", pixelsPerUnit, Vector2.one * 0.5f);
         }
-
+        
         lockControl.gameObject.SetActive(true);
         lockControl.interactable = MultiplayerSession.IsHosting && ready && !failed && !closing && !leaving;
-
+       
         if (lockControl is Toggle toggle)
         {
             toggle.onValueChanged = new Toggle.ToggleEvent();
@@ -1158,9 +1159,9 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private void UpdateLockPresentation()
     {
-        if (lockControl == null)
+        if (lockControl == null) 
             return;
-
+        
         if (lockCaption != null)
             lockCaption.text = MultiplayerSession.IsHosting ? "Edit Access" : document.CanEdit(MultiplayerSession.LocalPeerId) ? "Editing Allowed" : "Editing Denied";
         if (lockIcon != null)
@@ -1239,14 +1240,14 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     private void NavigateReadOnly()
     {
         var camera = Camera.main;
-        if (camera == null)
+        if (camera == null) 
             return;
-
+        
         camera.orthographicSize = Mathf.Clamp(camera.orthographicSize - GraffitiSystem.GameplayScrollDelta().y, 1f, 50f);
-
+       
         if (HGInput.GetMouseButtonDown(1))
             editor!.camGrabPos = camera.ScreenToWorldPoint(HGInput.mousePosition);
-
+        
         if (HGInput.GetMouseButton(1))
             camera.transform.position += (Vector3)(editor!.camGrabPos - (Vector2)camera.ScreenToWorldPoint(HGInput.mousePosition));
     }
@@ -1258,17 +1259,17 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             var level = CopyEnvironment(document.Environment);
             level.parts = [.. document.Objects.Values.OrderBy(value => value.Id).Select(value => value.Part!)];
             var directory = Path.Combine(Application.persistentDataPath, "MultiplayerEditorRecovery");
-
-            if (WriteCheckpoint(JsonUtility.ToJson(level), directory, document.Session, out var e))
+            
+            if (WriteCheckpoint(JsonUtility.ToJson(level), directory, document.Session, out var e)) 
                 return true;
-
+            
             GunsawMultiplayerPlugin.LogInfo("Editor checkpoint failed: " + e);
         }
         catch (Exception e)
         {
             GunsawMultiplayerPlugin.LogInfo("Editor checkpoint failed: " + e);
         }
-
+        
         editor!.SetInfoText("Auto backup failed. Editor sync is still active.");
         return false;
     }
@@ -1282,12 +1283,12 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             var path = Path.Combine(directory, session.ToString("N") + "-confirmed.json");
             var temporary = path + ".tmp";
             File.WriteAllText(temporary, json);
-
+           
             if (File.Exists(path))
                 File.Replace(temporary, path, path + ".previous");
-            else
+            else 
                 File.Move(temporary, path);
-
+            
             return true;
         }
         catch (Exception exception)
@@ -1301,14 +1302,14 @@ internal sealed class LevelEditorReplication : MonoBehaviour
     {
         if (!Application.isFocused || Camera.main == null || Time.unscaledTime < nextCursor)
             return;
-
+        
         var position = (Vector2)Camera.main.ScreenToWorldPoint(HGInput.mousePosition);
         var character = NetworkWireId.FromString(PlayerPrefs.GetString("charPrefab"));
         var leftMouseDown = HGInput.GetMouseButton(0);
-
+        
         if (position == lastCursor && character == lastCursorCharacter && leftMouseDown == lastCursorLeftMouseDown && Time.unscaledTime < nextCursor + 0.9f)
             return;
-
+        
         nextCursor = Time.unscaledTime + CursorSyncInterval;
         lastCursor = position;
         lastCursorCharacter = character;
@@ -1318,9 +1319,9 @@ internal sealed class LevelEditorReplication : MonoBehaviour
 
     private Sprite? CursorPaw(ulong character)
     {
-        if (cursorPaws.TryGetValue(character, out var sprite))
+        if (cursorPaws.TryGetValue(character, out var sprite)) 
             return sprite;
-
+        
         var path = NetworkAvatarManager.knownCharacterPrefabs.FirstOrDefault(path => NetworkWireId.FromString(path) == character);
         var prefab = path == null ? null : Resources.Load<GameObject>(path);
         var hand = prefab == null ? null : prefab.GetComponentsInChildren<SpriteRenderer>(true)
@@ -1343,18 +1344,18 @@ internal sealed class LevelEditorReplication : MonoBehaviour
             var show = visible && Time.unscaledTime - cursor.Updated <= 3f;
             if (show && cursor.Name == null)
                 cursor.Name = ui?.CreateEditorCursorName();
-
+          
             var name = cursor.Name;
-            if (name == null)
+            if (name == null) 
                 continue;
-
+            
             name.gameObject.SetActive(show);
             if (!show)
             {
                 if (cursor.Paw != null) cursor.Paw.gameObject.SetActive(false);
                 continue;
             }
-
+            
             var point = camera!.WorldToScreenPoint(cursor.PositionAt(Time.unscaledTime));
             if (point.z <= 0)
             {
@@ -1433,7 +1434,7 @@ internal sealed class LevelEditorReplication : MonoBehaviour
         internal readonly bool LeftMouseDown;
         internal readonly uint Sequence;
         internal readonly float Updated;
-
+        
         internal Cursor(PeerState connection, Vector2 from, Vector2 target, uint sequence, float updated, float duration, ulong characterPrefabId, bool leftMouseDown)
         {
             Connection = connection;

@@ -18,7 +18,7 @@ internal readonly struct NpcDamagePacket : IGamePacket
     }
 
     public PacketType Type => PacketType.NpcDamage;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

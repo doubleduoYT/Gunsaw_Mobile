@@ -10,13 +10,13 @@ internal static class ChatLinks
                                     .Distinct(StringComparer.OrdinalIgnoreCase)
                                     .OrderByDescending(name => name.Length)
                                     .Select(Regex.Escape);
-
+                                    
         var pattern = urlPattern + @"|(?<![\w@])@(?<mention>" + string.Join("|", names) + @")(?![\w-])";
         return Regex.Replace(text, pattern, match =>
         {
             if (match.Groups["mention"].Success)
                 return string.Equals(match.Groups["mention"].Value, playerName, StringComparison.OrdinalIgnoreCase) ? "<mark=#FFFF0066>" + match.Value + "</mark>" : match.Value;
-
+                
             if (!match.Groups["url"].Success) return match.Value;
             var url = match.Value.TrimEnd('.', ',', '!', '?', ';', ':');
             while (url.Length > 0 && IsUnmatchedClosingBracket(url))
@@ -27,10 +27,10 @@ internal static class ChatLinks
     }
 
     internal static bool IsWebUrl(string text) =>
-        Uri.TryCreate(text, UriKind.Absolute, out var uri)
+        Uri.TryCreate(text, UriKind.Absolute, out var uri) 
         && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
         && !string.IsNullOrEmpty(uri.Host) && string.IsNullOrEmpty(uri.UserInfo);
-
+    
     private static bool IsUnmatchedClosingBracket(string text)
     {
         var closing = text[text.Length - 1];

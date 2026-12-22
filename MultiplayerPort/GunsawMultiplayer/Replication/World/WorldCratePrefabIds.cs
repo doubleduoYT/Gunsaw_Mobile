@@ -1,5 +1,7 @@
 using UnityEngine;
 
+// Generally, only crates spawn dynamically, but I want to add the ability to specify exactly what to spawn in the crate spawner.
+// This utility also has a reserve of 244 additional IDs that can be used by mods that add new movable props (if any)
 internal static class WorldCratePrefabIds
 {
     private static readonly string[] vanillaNames =

@@ -8,7 +8,7 @@ internal readonly struct HostFpsPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.HostFps;
-
+    
     public DeliverySettings Settings => DeliverySettings.Default;
 
     public void Write(ref PacketWriter writer) => writer.WriteUInt16(FPS);

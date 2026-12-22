@@ -16,7 +16,7 @@ internal sealed class NetworkAvatarTransformOrder
                     changed = true;
                     break;
                 }
-
+        
         if (!changed)
             foreach (var pair in parents)
                 if (pair.Key == null || pair.Key.parent != pair.Value)
@@ -24,8 +24,8 @@ internal sealed class NetworkAvatarTransformOrder
                     changed = true;
                     break;
                 }
-
-        if (!changed)
+        
+        if (!changed) 
             return ordered;
 
         Clear();

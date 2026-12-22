@@ -10,16 +10,16 @@ public static partial class MultiplayerApi
     {
         if (string.IsNullOrWhiteSpace(pluginGuid))
             throw new ArgumentException("A plugin GUID is required.", nameof(pluginGuid));
-
+        
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("A section title is required.", nameof(title));
-
+        
         if (build == null)
             throw new ArgumentNullException(nameof(build));
-
+        
         if (LobbySections.ContainsKey(pluginGuid))
             throw new ArgumentException("Lobby section is already registered.", nameof(pluginGuid));
-
+        
         var section = new LobbySection(title, onHostSettingsApplied);
         build(section);
         section.Seal();
@@ -71,7 +71,7 @@ public sealed class LobbySection
         ValidateBinding(label, read, write);
         if (maxLength < 1)
             throw new ArgumentOutOfRangeException(nameof(maxLength));
-
+        
         Inputs.Add((label, read, value => { write(value); return true; }, maxLength, InputKind.Text, null));
     }
 
@@ -84,7 +84,7 @@ public sealed class LobbySection
         {
             if (!int.TryParse(value, NumberStyles.Integer, culture, out var number))
                 return false;
-
+            
             write(Math.Min(maximum ?? int.MaxValue, Math.Max(minimum ?? int.MinValue, number)));
             return true;
         }, 11, InputKind.Integer, FormatRange(minimum?.ToString(culture), maximum?.ToString(culture))));
@@ -95,10 +95,10 @@ public sealed class LobbySection
         ValidateBinding(label, read, write);
         if (minimum.HasValue && !IsFinite(minimum.Value))
             throw new ArgumentOutOfRangeException(nameof(minimum));
-
+        
         if (maximum.HasValue && !IsFinite(maximum.Value) || minimum > maximum)
             throw new ArgumentOutOfRangeException(nameof(maximum));
-
+        
         var culture = CultureInfo.InvariantCulture;
         Inputs.Add((label, () => read().ToString("R", culture), value =>
         {
@@ -113,7 +113,7 @@ public sealed class LobbySection
         ValidateBinding(label, read, write);
         if (options == null)
             throw new ArgumentNullException(nameof(options));
-
+        
         var items = options.ToArray();
         if (items.Length == 0 || items.Any(item => string.IsNullOrWhiteSpace(item.Label)) || items.Select(item => item.Value).Distinct().Count() != items.Length)
             throw new ArgumentException("Choices need labels and distinct values.", nameof(options));
@@ -130,7 +130,7 @@ public sealed class LobbySection
         ValidateLabel(label);
         if (read == null)
             throw new ArgumentNullException(nameof(read));
-
+        
         if (write == null)
             throw new ArgumentNullException(nameof(write));
     }
@@ -147,7 +147,7 @@ public sealed class LobbySection
     {
         if (sealedSection)
             throw new InvalidOperationException("Add controls when registering the section.");
-
+        
         if (string.IsNullOrWhiteSpace(label))
             throw new ArgumentException("A control label is required.", nameof(label));
     }

@@ -23,7 +23,7 @@ internal readonly struct EnvironmentLampPowerState : IEquatable<EnvironmentLampP
     internal readonly bool Powered;
     internal readonly float Intensity;
     internal readonly Color32 Color;
-
+    
     internal EnvironmentLampPowerState(ulong id, bool powered, float intensity, Color32 color)
     {
         Id = id;
@@ -66,7 +66,7 @@ internal readonly struct WorldEnvironmentPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.WorldEnvironment;
-
+    
     public DeliverySettings Settings => new (true, false, false);
 
     internal bool ContentEquals(WorldEnvironmentPacket other)
@@ -148,7 +148,7 @@ internal readonly struct WorldEnvironmentPacket : IGamePacket
     private static ulong[] ReadIds(ref PacketReader reader)
     {
         var values = new ulong[reader.ReadUInt16()];
-        for (var index = 0; index < values.Length; index++)
+        for (var index = 0; index < values.Length; index++) 
             values[index] = reader.ReadUInt64();
         return values;
     }

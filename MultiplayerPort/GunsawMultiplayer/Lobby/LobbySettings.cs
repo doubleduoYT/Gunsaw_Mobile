@@ -45,11 +45,12 @@ internal sealed class LobbySettings
     public bool AllowObserver = true;
     [LobbySetting("Teams", "Enable teams in new lobbies.", "--teams")]
     public bool Teams;
-
+    
+    // Author https://gitgud.io/anon92382/Gunsaw-Multiplayer-Mod
     [LobbySetting("Racewar", "Automatically assign teams by character species.", "--racewar")]
     [LobbySettingVisibleWhen(nameof(Teams))]
     public bool Racewar;
-
+    
     [LobbySetting("TeamsCfg", "Teams in Name:color format.", "--teams-cfg")]
     [LobbySettingVisibleWhen(nameof(Teams))]
     [LobbySettingVisibleWhen(nameof(Racewar), false)]
@@ -102,7 +103,7 @@ internal sealed class LobbySettings
     public string MaxPlayers = "4";
     [LobbySetting("ConnectionMode", "Transport for new lobbies.", "--connection")]
     public ConnectionMode ConnectionMode = ConnectionMode.Relay;
-
+    
     [LobbySetting("GunGame", "Advance through GG Sequence after each kill.", "--gungame")]
     public bool GunGame;
     [LobbySetting("GGSequence", "Weapon names in kill order, separated by semicolons.", "--gg-sequence")]

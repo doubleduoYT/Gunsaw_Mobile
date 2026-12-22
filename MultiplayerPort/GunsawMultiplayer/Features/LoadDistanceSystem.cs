@@ -1,7 +1,15 @@
 using UnityEngine;
 
+// https://youtu.be/-jC1soxzOYg
 internal static class LoadDistanceSystem
 {
+    // Mechs now tick at the default distance specified in the settings - 2400 (sqr m)
+    // I think most custom maps are designed around this distance
+    // This should also prevent the bug we had today, where we had to move close to the elevator
+    // ourselves to make it start moving.
+    // For conveyor belts, I think we may need a mechanic that "wakes up" props and npcs
+    // standing on them, so they can be carried along or slide off.
+    // Otherwise, maps with enemy waves built around conveyor belt mechanics probably no longer work
     internal const float MechanismSleepDistanceSqr = 2400f;
     private const float DefaultTickDistanceSqr = 1000f;
     internal const float NpcPoseDistanceSqr = 600f;
@@ -164,7 +172,7 @@ internal static class LoadDistanceSystem
     {
         if (body == null || !IsHostSimulationActive())
             return;
-
+        
         var door = body.GetComponentInParent<DoorScript>();
         if (door != null)
         {
@@ -177,11 +185,12 @@ internal static class LoadDistanceSystem
             worldNearPlayerStates[body] = true;
             return;
         }
-
+        
         var near = LogicTickService.IsAdvancedJointBody(body) || IsNearAnyPlayer(body.position, WorldSleepDistanceSqr(body));
         worldNearPlayerStates[body] = near;
         SetSimulation(body, near);
     }
+    
 
     internal static void RegisterWorldBody(Rigidbody2D body)
     {
@@ -231,17 +240,18 @@ internal static class LoadDistanceSystem
         return false;
     }
 
+    // TODO tessssst
     internal static void MemorizeNpcHalfControl(BodyScript body)
     {
-        if (body == null || body.limbs == null || !IsNpcSimulationCulled(body))
+        if (body == null || body.limbs == null || !IsNpcSimulationCulled(body)) 
             return;
-
+        
         foreach (var limb in body.limbs)
         {
             var rb = limb == null ? null : limb.rb;
             if (rb == null || !rb.simulated || !savedSimulationStates.ContainsKey(rb))
                 continue;
-
+            
             savedSimulationStates[rb] = true;
             rb.velocity = Vector2.zero;
             rb.angularVelocity = 0f;
@@ -312,7 +322,7 @@ internal static class LoadDistanceSystem
         {
             if (remote.Value == null)
                 continue;
-
+            
             var body = remote.Value.remoteBody;
             if (body != null && body.inVehicle)
             {
@@ -404,8 +414,8 @@ internal static class LoadDistanceSystem
         var wasSimulated = body.simulated;
         if (!savedSimulationStates.TryGetValue(body, out var originallySimulated))
             savedSimulationStates[body] = originallySimulated = wasSimulated;
-
-        if (wasSimulated && originallySimulated)
+       
+        if (wasSimulated && originallySimulated) 
             WorldReplication.Instance?.bodies.SetShotCrateFrozen(body, true);
         body.simulated = false;
     }
@@ -439,7 +449,7 @@ internal static class LoadDistanceSystem
         foreach (var body in staleBodies) savedSimulationStates.Remove(body);
         staleBodies.Clear();
     }
-
+    
     private static Vector2 GetPlayerPosition(BodyScript body)
     {
         if (body == null)

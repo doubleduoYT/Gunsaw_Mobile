@@ -84,7 +84,8 @@ internal readonly struct PlayerSnapshotPacket : IGamePacket
     private void WriteTypedState(ref PacketWriter writer)
     {
         writer.WriteInt32(Sequence);
-
+        
+        // removed 2 flags, added 1, so there is now space for 1 more flag
         var flags = (byte)((InVehicle ? 1 : 0) | (IsVehicleDriver ? 2 : 0) | (!InVehicle && IsRight ? 4 : 0) | (Grounded ? 8 : 0) | (IsActive ? 16 : 0) | (DisguisePose.HasValue ? 32 : 0) | (MechanismId != 0 ? 128 : 0));
         writer.WriteByte(flags);
         if (InVehicle) writer.WriteUInt64(VehicleId);

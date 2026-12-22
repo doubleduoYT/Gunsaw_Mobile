@@ -48,7 +48,7 @@ internal static class HostActivationZonePatch
         var body = PlayerScript.player == null ? null : PlayerScript.player.bodyScript;
         if (__instance == null || collision == null || body == null || collision.transform.root != body.transform.root)
             return false;
-
+        
         GunsawMultiplayerPlugin.World?.ActivateLocalZone(__instance, false);
         return false;
     }

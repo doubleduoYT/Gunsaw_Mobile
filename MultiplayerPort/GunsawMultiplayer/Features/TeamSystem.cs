@@ -98,12 +98,12 @@ internal static partial class TeamSystem
     {
         if (!MultiplayerSession.IsInLobby || !MultiplayerSession.IsHost || !Enabled)
             return;
-
+            
         if (Racewar) return;
         var players = MultiplayerSession.PeerIds().ToList();
-        if (!HeadlessLobbyService.IsHeadlessServer)
+        if (!HeadlessLobbyService.IsHeadlessServer) 
             players.Add(MultiplayerSession.LocalPeerId);
-
+            
         var groups = teams
                         .Select(team => team.Name)
                         .Distinct()
@@ -111,13 +111,13 @@ internal static partial class TeamSystem
                                                                 .Where(id => Name(id) == name)
                                                                 .ToList()
                                       );
-
+                                      
         foreach (var id in players.Where(id => !HasTeam(Name(id))))
         {
             var smallest = groups
                                 .OrderBy(g => g.Value.Count)
                                 .First();
-
+                                 
             smallest.Value.Add(id);
             Set(id, smallest.Key);
         }
@@ -127,12 +127,12 @@ internal static partial class TeamSystem
             var ordered = groups
                             .OrderBy(group => group.Value.Count)
                             .ToArray();
-
+                            
             var smallest = ordered[0];
             var largest = ordered[ordered.Length - 1];
             if (largest.Value.Count - smallest.Value.Count <= 1)
                 break;
-
+                
             var id = largest.Value[largest.Value.Count - 1];
             largest.Value.RemoveAt(largest.Value.Count - 1);
             smallest.Value.Add(id);
@@ -191,16 +191,17 @@ internal static partial class TeamSystem
     internal static bool BlocksFriendlyDamage(ushort source, ushort target) =>
         source != target && (PropHuntSystem.Enabled || !MultiplayerSession.FriendlyFire) && Same(source, target);
 
+    
     internal static string Name(ushort id) => playerTeams.TryGetValue(id, out var value) ? value : "";
 
     internal static bool MatchesSpawnTeam(ushort id, string value)
     {
         if (!Enabled || string.IsNullOrWhiteSpace(value) || !playerTeams.TryGetValue(id, out var playerTeam))
             return false;
-
+            
         if (int.TryParse(value, out var teamId))
             return teamId >= 0 && teamId < teams.Count && teams[teamId].Name == playerTeam;
-
+            
         foreach (var team in teams)
         {
             if (!string.Equals(team.Name, playerTeam, StringComparison.OrdinalIgnoreCase)) continue;
@@ -235,19 +236,19 @@ internal static partial class TeamSystem
     private static void Set(ushort id, string name)
     {
         var firstSelection = !playerTeams.ContainsKey(id);
-
-        if (name == "")
+       
+        if (name == "") 
             playerTeams.Remove(id);
-        else
+        else 
             playerTeams[id] = name;
-
+        
         if (id == MultiplayerSession.LocalPeerId && name != "")
         {
             ClosePanel();
             if (firstSelection && MultiplayerSession.RespawnAtStart)
                 TeleportToTeamSpawn();
         }
-
+        
         if (MultiplayerSession.IsHost)
         {
             var revision = teamRevisions.TryGetValue(id, out var previous) ? previous + 1 : 1;
@@ -259,12 +260,12 @@ internal static partial class TeamSystem
     private static void TeleportToTeamSpawn()
     {
         var body = PlayerScript.player?.bodyScript;
-        if (body == null || !body.isAlive || !CustomLevelSpawnSelection.TryGetRandomSpawnPosition(out var pos))
+        if (body == null || !body.isAlive || !CustomLevelSpawnSelection.TryGetRandomSpawnPosition(out var pos)) 
             return;
-
+        
         body.transform.position = pos;
         CameraFollow.cam?.CenterToPlayer();
-        foreach (var u in UnityEngine.Object.FindObjectsOfType<ObjectUnloader>())
+        foreach (var u in UnityEngine.Object.FindObjectsOfType<ObjectUnloader>()) 
             u?.CheckDistance();
     }
 
@@ -281,23 +282,25 @@ internal static partial class TeamSystem
 
     internal static void UpdateRacewarSpecies(ushort peerId, string prefabPath)
     {
-        if (!Racewar || !MultiplayerSession.IsHost || peerId == 0 || string.IsNullOrWhiteSpace(prefabPath))
+        if (!Racewar || !MultiplayerSession.IsHost || peerId == 0 || string.IsNullOrWhiteSpace(prefabPath)) 
             return;
-
+            
         var name = prefabPath.Substring(prefabPath.LastIndexOf('/') + 1);
-
+        
         if (!NetworkAvatarManager.TryResolveCharacterPrefab(name, out _, out var species) || !HasTeam(species))
             species = "Abomination";
-
-        if (Name(peerId) != species)
+      
+        if (Name(peerId) != species) 
             Set(peerId, species);
     }
 
+    // compatibility with custom characted mods
     private static Color SpeciesColor(string species)
     {
+        // built-in colors are bad for this species
         if (species == "Experiment") return new Color(0.17f, 0.17f, 0.17f);
         if (species == "Icke") return new Color(0.70f, 0.47f, 0.48f);
-
+       
         if (!NetworkAvatarManager.TryResolveCharacterPrefab(species, out var path, out _)) return UnityEngine.Color.white;
         var prefab = Resources.Load<GameObject>(path);
         try
@@ -316,24 +319,24 @@ internal static partial class TeamSystem
         {
             if (!visible || manager == null || !manager.paused || manager.pauseMenu == null)
                 return;
-
+                
             var buttons = manager.pauseMenu.GetComponentsInChildren<Button>(true);
             var template = buttons
                             .FirstOrDefault(button => Enumerable.Range(0, button.onClick.GetPersistentEventCount())
                             .Any(index => button.onClick.GetPersistentMethodName(index) == nameof(GameManager.UnPause)));
-
-            if (template == null)
+           
+            if (template == null) 
                 return;
-
+                
             pauseButtons = buttons
                             .Where(button => button.transform.parent == template.transform.parent)
                             .Select(button => (RectTransform)button.transform)
                             .ToArray();
-
+                            
             var bottom = pauseButtons
                             .OrderBy(rect => rect.anchoredPosition.y)
                             .First();
-
+            
             pauseButtonOffset = Vector2.up * (((RectTransform)template.transform).rect.height + 10f) * 0.5f;
             changeTeamButton = UnityEngine.Object.Instantiate(template, template.transform.parent);
             changeTeamButton.name = "Change Team";
@@ -350,11 +353,11 @@ internal static partial class TeamSystem
 
         if (changeTeamButton.gameObject.activeSelf == visible)
             return;
-
+            
         foreach (var rect in pauseButtons)
             if (rect != null)
                 rect.anchoredPosition += visible ? pauseButtonOffset : -pauseButtonOffset;
-
+       
         changeTeamButton.gameObject.SetActive(visible);
     }
 
@@ -492,6 +495,10 @@ internal static partial class TeamSystem
         Cursor.lockState = mode;
         cursorWrite = false;
     }
+
+
+
+
 
     private sealed class Team
     {

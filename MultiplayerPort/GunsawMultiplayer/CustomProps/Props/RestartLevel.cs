@@ -43,7 +43,7 @@ internal sealed class RestartLevelRuntime : MonoBehaviour, IActivationIdReceiver
     {
         if (!requested || !LogicTickService.CanSimulate || SceneLoader.main == null || SceneLoader.main.isLoading || GameManager.main == null)
             return;
-
+        
         requested = false;
         Restart(data.mode == 1);
     }

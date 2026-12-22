@@ -64,7 +64,7 @@ internal sealed class RandomIdRouterRuntime : MonoBehaviour, IActivationIdReceiv
     private void Activate(int value)
     {
         if (data == null || routing || value != data.activationId) return;
-
+        
         var ids = ParseIds(data.outputIds);
         if (ids.Count == 0) return;
 

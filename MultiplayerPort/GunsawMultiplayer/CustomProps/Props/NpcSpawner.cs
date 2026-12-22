@@ -5,6 +5,14 @@ using System.Collections.Generic;
 using System.Text;
 using BepInEx;
 
+// Available in the editor and synced between players
+// Can be enabled or disabled by ID
+// Settings
+// Species <Random/Milky>
+// Weapon <Random/None/Sniper Rifle>
+// Interval <1> - spawn interval in seconds
+// Limit - the maximum number of npcs it can spawn
+
 [Serializable]
 internal sealed class NpcSpawnerData
 {
@@ -17,6 +25,7 @@ internal sealed class NpcSpawnerData
     public string team = "badguys";
     public bool disableIdleMovement;
 }
+
 
 internal sealed class NpcSpawnerPropDefinition : CustomPropDefinition<NpcSpawnerData>
 {
@@ -95,6 +104,7 @@ internal sealed class NpcSpawnerPropDefinition : CustomPropDefinition<NpcSpawner
         var runtime = gameObject.AddComponent<NpcSpawnerRuntime>();
         runtime.Configure(data);
     }
+
 }
 
 internal sealed class NpcSpawnerRuntime : MonoBehaviour, IActivationIdReceiver
@@ -104,7 +114,7 @@ internal sealed class NpcSpawnerRuntime : MonoBehaviour, IActivationIdReceiver
     private float nextSpawn;
     private int spawnedTotal;
     private bool active;
-
+    
     private static readonly List<string> BlockedPrefabs =
     [
         "Abomination",
@@ -206,7 +216,7 @@ internal sealed class NpcSpawnerRuntime : MonoBehaviour, IActivationIdReceiver
             body.weapons[index] = null;
             body.weaponAmmos[index] = 0;
         }
-
+        
         if (GameManager.main != null && selected == GameManager.main.unarmedWep)
         {
             EnsureWeapon(body);
@@ -263,7 +273,7 @@ internal sealed class NpcSpawnerRuntime : MonoBehaviour, IActivationIdReceiver
         string prefabName = body.transform.root.name
             .Replace("(Clone)", "")
             .Trim();
-
+        
         return !BlockedPrefabs.Contains(prefabName);
     }
 }

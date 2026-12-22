@@ -21,13 +21,13 @@ internal static class NametagSettings
     }
 
     internal static void SetPing(bool value) => Set("mpNametagPing", Ping = value);
-
+    
     internal static void SetHealth(bool value) => Set("mpNametagHealth", Health = value);
-
+    
     internal static void SetBackground(bool value) => Set("mpNametagBackground", Background = value);
-
+    
     internal static void SetAmmo(bool value) => Set("mpNametagAmmo", Ammo = value);
-
+    
     internal static void SetKillDeath(bool value) => Set("mpNametagKD", KillDeath = value);
 
     internal static void SetScale(float value)

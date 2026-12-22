@@ -26,28 +26,28 @@ public sealed class AddonChannel
         OnPeerReady = onPeerReady;
     }
 
-    public void RegisterPacket<TPacket>(AddonPacketReader<TPacket> read, Action<ushort, TPacket> onMessage) where TPacket : INetworkPacket =>
+    public void RegisterPacket<TPacket>(AddonPacketReader<TPacket> read, Action<ushort, TPacket> onMessage) where TPacket : INetworkPacket => 
         RegisterPacket(unchecked((ushort)NetworkWireId.FromString(typeof(TPacket).FullName!)), read, onMessage);
 
     public void RegisterPacket<TPacket>(ushort packetId, AddonPacketReader<TPacket> read, Action<ushort, TPacket> onMessage) where TPacket : INetworkPacket
     {
-        if (rawHandler != null)
+        if (rawHandler != null) 
             throw new InvalidOperationException("Register packets on a packet channel.");
-
-        if (MultiplayerSession.IsActive)
+        
+        if (MultiplayerSession.IsActive) 
             throw new InvalidOperationException("Register packets before hosting or joining a lobby.");
-
-        if (read == null)
+        
+        if (read == null) 
             throw new ArgumentNullException(nameof(read));
-
-        if (onMessage == null)
+        
+        if (onMessage == null) 
             throw new ArgumentNullException(nameof(onMessage));
-
+        
         if (packetHandlers.ContainsKey(packetId))
             throw new ArgumentException("Packet ID " + packetId + " is already registered. Choose a different explicit ID.", nameof(packetId));
 
         packetIds.Add(typeof(TPacket), packetId);
-
+        
         packetHandlers.Add(packetId, (senderId, reader) =>
         {
             TPacket packet;
@@ -85,7 +85,7 @@ public sealed class AddonChannel
         var accepted = 0;
         MultiplayerSession.ValidateAddonPayload(payload);
         foreach (var peerId in GetCompatiblePeerIds())
-            if (MultiplayerSession.TrySendAddonMessage(this, peerId, payload, settings, packetId))
+            if (MultiplayerSession.TrySendAddonMessage(this, peerId, payload, settings, packetId)) 
                 accepted++;
         return accepted;
     }
@@ -100,7 +100,7 @@ public sealed class AddonChannel
 
         if (payload.Length < sizeof(ushort))
             return;
-
+        
         var reader = new PacketReader(payload);
         if (packetHandlers.TryGetValue(reader.ReadUInt16(), out var handler))
             handler(senderId, reader);
@@ -108,9 +108,9 @@ public sealed class AddonChannel
 
     private byte[] Encode(INetworkPacket packet, out ushort packetId)
     {
-        if (packet == null)
+        if (packet == null) 
             throw new ArgumentNullException(nameof(packet));
-
+        
         if (!packetIds.TryGetValue(packet.GetType(), out packetId))
             throw new ArgumentException("Packet type is not registered on this channel.", nameof(packet));
 

@@ -2,9 +2,19 @@
 using System;
 using UnityEngine;
 
+/// <summary>
+/// HGSoft Gunsaw Mobile: replacements for the Harmony patches that target UnityEngine
+/// methods. Engine methods are native / live in engine assemblies that IL2CPP builds
+/// from Unity's own copies, so they cannot be patched. Instead, GunsawWeaver rewrites
+/// every call site of the target in the woven assemblies (game code, UGUI and this mod)
+/// to call the hook below, which runs the original Harmony prefix/postfix logic.
+/// </summary>
 [AttributeUsage(AttributeTargets.Method)]
 internal sealed class HGCallSiteRedirectAttribute : Attribute
 {
+    /// <param name="declaringType">Full name of the engine type, e.g. "UnityEngine.GameObject".</param>
+    /// <param name="method">Method name (".ctor" for constructors; the hook then returns the new object).</param>
+    /// <param name="parameters">Comma separated parameter type full names, "" for none.</param>
     public HGCallSiteRedirectAttribute(string declaringType, string method, string parameters)
     {
         DeclaringType = declaringType;
@@ -19,6 +29,7 @@ internal sealed class HGCallSiteRedirectAttribute : Attribute
 
 internal static class HGEngineHooks
 {
+    // BloodPropCreationPatch (Postfix on GameObject(string, params Type[]))
     [HGCallSiteRedirect("UnityEngine.GameObject", ".ctor", "System.String,System.Type[]")]
     public static GameObject NewGameObject(string name, Type[] components)
     {
@@ -28,6 +39,7 @@ internal static class HGEngineHooks
         return go;
     }
 
+    // MultiplayerCustomLevelSpawnLookupPatch (Postfix on GameObject.FindGameObjectWithTag)
     [HGCallSiteRedirect("UnityEngine.GameObject", "FindGameObjectWithTag", "System.String")]
     public static GameObject FindGameObjectWithTag(string tag)
     {
@@ -37,6 +49,7 @@ internal static class HGEngineHooks
         return result;
     }
 
+    // ObserverQuitPatch (Prefix on Application.Quit())
     [HGCallSiteRedirect("UnityEngine.Application", "Quit", "")]
     public static void ApplicationQuit()
     {
@@ -46,6 +59,7 @@ internal static class HGEngineHooks
         if (run) Application.Quit();
     }
 
+    // ObserverErrorLogPatch (Prefix on Debug.LogError(object))
     [HGCallSiteRedirect("UnityEngine.Debug", "LogError", "System.Object")]
     public static void DebugLogError(object message)
     {

@@ -24,17 +24,17 @@ internal static class SawTunerValues
     internal static Dictionary<string, float> Parse(string text, bool clampToRange = false)
     {
         var result = new Dictionary<string, float>(StringComparer.Ordinal);
-        if (string.IsNullOrEmpty(text))
+        if (string.IsNullOrEmpty(text)) 
             return result;
-
-        if (text.Length > 150000)
+        
+        if (text.Length > 150000) 
             throw new ArgumentException("SawTuner settings are too large.");
-
+        
         foreach (var line in text.Split('\n'))
         {
             if (line.Length == 0)
                 continue;
-
+            
             var split = line.LastIndexOf('=');
             if (split <= 0 || !float.TryParse(line.Substring(split + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
                 float.IsNaN(value) || float.IsInfinity(value))
@@ -45,7 +45,7 @@ internal static class SawTunerValues
             if (!Valid(key, value)) throw new ArgumentException("Invalid SawTuner value.");
             result[key] = value;
 
-            if (result.Count > 1280)
+            if (result.Count > 1280) // 128 saws
                 throw new ArgumentException("Too many SawTuner values.");
         }
         return result;

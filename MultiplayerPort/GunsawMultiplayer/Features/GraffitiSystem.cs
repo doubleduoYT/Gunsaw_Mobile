@@ -4,6 +4,13 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/*
+     lol
+     Gunsaw using Unity 2021.1.23f1. According to Unity’s official release notes, the later version 2021.3.12f1
+     replaced the LoadImage function’s libjpeg-turbo version 1.3.1 with 2.1.2 specifically due to security issues.
+     The old decoder contained processing for specially crafted JPEGs that involved reading outside the buffer and other
+     memory-safety errors
+ */
 internal sealed class GraffitiSystem : MonoBehaviour
 {
     internal const float InterfaceReferenceWidth = 1920f;
@@ -81,7 +88,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         }
         catch (Exception)
         {
-            instance.libraryWatcher = null;
+            instance.libraryWatcher = null; // photos added through the picker trigger a rescan themselves
         }
         instance.ScanLibrary();
         instance.CreateInterface();
@@ -102,12 +109,12 @@ internal sealed class GraffitiSystem : MonoBehaviour
             nextLibraryScanAt = Time.unscaledTime + 1f;
             ScanLibrary();
         }
-
+        
         ProcessIncoming();
-
-        if (noticeRoot != null)
+        
+        if (noticeRoot != null) 
             noticeRoot.SetActive(Time.unscaledTime < noImagesNoticeUntil);
-
+        
         if (activeScene.name == "LevelSelect" || Camera.main == null)
         {
             Cancel();
@@ -129,7 +136,10 @@ internal sealed class GraffitiSystem : MonoBehaviour
     }
 
 #if HG_MOBILE
-
+    // ------------------------------------------------------------------ HGSoft mobile graffiti
+    // SPRAY opens a picker of your graffiti photos with "+ PHOTO" (system photo picker: the picture
+    // is fitted to 1024 px / 1 MB and saved into the graffiti folder). Pick one, then tap the level
+    // to place it; two fingers scale / rotate; SPRAY again cancels.
     private string pendingPickPath;
     private GameObject placeHint;
     private TMP_Text placeHintText;
@@ -203,7 +213,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
     {
         if (library.Count == 0 && HGAndroidHelper.PickerAvailable)
         {
-            PickPhoto();
+            PickPhoto(); // nothing to choose from yet: straight to the gallery
             return;
         }
         pickerOpen = true;
@@ -286,7 +296,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         {
             var p = new GraffitiPacket(packet.SceneEpoch, senderId, packet.Id, packet.X, packet.Y, packet.Scale, packet.Rotation, packet.Image);
             foreach (var peerId in MultiplayerSession.PeerIds())
-                if (peerId != senderId)
+                if (peerId != senderId) 
                     MultiplayerSession.Send(p, peerId);
             return;
         }
@@ -344,22 +354,22 @@ internal sealed class GraffitiSystem : MonoBehaviour
             if (pickerOpen)
             {
                 pickerOpen = false;
-
-                if (pickerRoot != null)
+                
+                if (pickerRoot != null) 
                     pickerRoot.SetActive(false);
-
+                
                 RestoreCursorVisibility();
-
-                if (!string.IsNullOrEmpty(selectedPath))
+                
+                if (!string.IsNullOrEmpty(selectedPath)) 
                     BeginPlacement(selectedPath);
             }
-            else
+            else 
                 BeginPlacement(selectedPath ?? FirstImagePath());
         }
 
-        if (!placing)
+        if (!placing) 
             return;
-
+        
         if (HGInput.GetKeyDown(KeyCode.Escape))
         {
             Cancel();
@@ -369,13 +379,13 @@ internal sealed class GraffitiSystem : MonoBehaviour
         var wheel = Input.mouseScrollDelta.y;
         if (Mathf.Abs(wheel) > 0.001f)
         {
-            if (HGInput.GetKey(KeyCode.LeftAlt) || HGInput.GetKey(KeyCode.RightAlt))
+            if (HGInput.GetKey(KeyCode.LeftAlt) || HGInput.GetKey(KeyCode.RightAlt)) 
                 previewRotation += wheel * 12f;
-            else
+            else 
                 previewScale = Mathf.Clamp(previewScale * (wheel > 0f ? 1.1f : 0.9f), 0.1f, 5f);
         }
 
-        if (HGInput.GetMouseButtonDown(0))
+        if (HGInput.GetMouseButtonDown(0)) 
             Place();
     }
 
@@ -409,7 +419,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         placing = true;
         previewScale = 1f;
         previewRotation = 0f;
-
+        
         if (preview == null)
         {
             preview = new GameObject("MP Graffiti Preview");
@@ -424,15 +434,15 @@ internal sealed class GraffitiSystem : MonoBehaviour
 
     private void UpdatePreview()
     {
-        if (!placing || preview == null)
+        if (!placing || preview == null) 
             return;
-
+        
         var camera = Camera.main;
-        if (camera == null)
+        if (camera == null) 
             return;
-
+        
         var point = camera.ScreenToWorldPoint(HGInput.mousePosition);
-
+        
         preview.transform.position = new Vector3(point.x, point.y, 0f);
         preview.transform.rotation = Quaternion.Euler(0f, 0f, previewRotation);
         preview.transform.localScale = Vector3.one * previewScale;
@@ -445,7 +455,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         if (bytes == null && selectedPath != null && library.TryGetValue(selectedPath, out var image))
             bytes = image.Bytes;
         if (bytes == null) return;
-
+        
         var point = preview.transform.position;
         var rotation = Mathf.Repeat(previewRotation + 180f, 360f) - 180f;
         var ownerId = MultiplayerSession.LocalPeerId == 0 ? ushort.MaxValue : MultiplayerSession.LocalPeerId;
@@ -453,12 +463,12 @@ internal sealed class GraffitiSystem : MonoBehaviour
         do id = unchecked((uint)Guid.NewGuid().GetHashCode()); while (id == 0);
         var packet = new GraffitiPacket(MultiplayerSession.CurrentSceneEpoch, ownerId, id, point.x, point.y, previewScale, rotation, bytes);
         Add(packet);
-
+        
         if (MultiplayerSession.IsHosting)
             MultiplayerSession.Send(packet);
         else if (MultiplayerSession.IsActive && MultiplayerSession.HostPeerId != 0)
             MultiplayerSession.Send(packet, MultiplayerSession.HostPeerId);
-
+        
         Cancel();
     }
 
@@ -476,7 +486,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
             }
 
             var packet = item.Packet;
-            if (packet.SceneEpoch != MultiplayerSession.CurrentSceneEpoch || packet.Image == null || packet.Image.Length == 0)
+            if (packet.SceneEpoch != MultiplayerSession.CurrentSceneEpoch || packet.Image == null || packet.Image.Length == 0) 
                 continue;
 
             if (MultiplayerSession.IsHosting)
@@ -695,7 +705,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         foreach (var path in paths)
         {
             var extension = Path.GetExtension(path);
-            if (!string.Equals(extension, ".png", cmp) && !string.Equals(extension, ".jpg", cmp) && !string.Equals(extension, ".jpeg", cmp))
+            if (!string.Equals(extension, ".png", cmp) && !string.Equals(extension, ".jpg", cmp) && !string.Equals(extension, ".jpeg", cmp)) 
                 continue;
 
             if (candidates++ >= MaxLibraryImages) break;
@@ -722,7 +732,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         foreach (var pair in library)
             if (!found.Contains(pair.Key))
                 removed.Add(pair.Key);
-
+        
         foreach (var path in removed)
         {
             library[path].Destroy();
@@ -749,7 +759,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         {
             using var reader = new BinaryReader(File.OpenRead(path));
             var length = reader.BaseStream.Length;
-            if (length is <= 0 or > MaxSourceImageBytes)
+            if (length is <= 0 or > MaxSourceImageBytes) 
                 return null;
             var bytes = reader.ReadBytes((int)length);
             if (bytes.Length != length || reader.BaseStream.ReadByte() >= 0 || !IsSourceImageSizeAllowed(bytes)) return null;
@@ -838,7 +848,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         }
         foreach (var graffiti in placed.Values)
             graffiti.Destroy();
-
+        
         placed.Clear();
         placedOrder.Clear();
     }
@@ -847,13 +857,13 @@ internal sealed class GraffitiSystem : MonoBehaviour
     {
         if (!pickerOpen || pickerRoot == null)
             return;
-
+        
         ApplyArsenalFont();
         pickerRoot.SetActive(true);
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
-
-        if (pickerDirty)
+        
+        if (pickerDirty) 
             RebuildPicker();
         for (var index = 0; index < MaxProcessedPerFrame && pendingPickerImages.Count > 0; index++)
         {
@@ -867,17 +877,17 @@ internal sealed class GraffitiSystem : MonoBehaviour
     private void OnDestroy()
     {
         ClearPlaced();
-
+        
         foreach (var image in library.Values)
             image.Destroy();
-
+        
         library.Clear();
-
+        
         preview.Let(Destroy);
         interfaceCanvas.Let(it => Destroy(it.gameObject));
-
+        
         libraryWatcher?.Dispose();
-
+        
         instance = null;
     }
 
@@ -950,10 +960,10 @@ internal sealed class GraffitiSystem : MonoBehaviour
         pickerDirty = false;
         pickerItems.Clear();
         pendingPickerImages.Clear();
-
+        
         for (var index = pickerContent.transform.childCount - 1; index >= 0; index--)
             Destroy(pickerContent.transform.GetChild(index).gameObject);
-
+        
         var content = (RectTransform)pickerContent.transform;
         content.sizeDelta = new Vector2(840f, 118f);
         content.anchoredPosition = Vector2.zero;
@@ -991,7 +1001,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         scroll.callback.AddListener(data => pickerScroll?.OnScroll((PointerEventData)data));
         trigger.triggers.Add(scroll);
 #if HG_MOBILE
-
+        // touch: tap picks the image and starts placing; drags scroll the list (EventTrigger eats drags)
         var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
         click.callback.AddListener(_ => { SelectPath(path); CloseMobilePicker(); BeginPlacement(path); });
         trigger.triggers.Add(click);
@@ -1013,7 +1023,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         foreach (var pair in pickerItems)
         {
             var outline = pair.Value.GetComponent<Outline>();
-            if (outline != null)
+            if (outline != null) 
                 outline.effectColor = new Color(0.83f, 0.66f, 0.12f, pair.Key == path ? 1f : 0f);
         }
     }
@@ -1027,7 +1037,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
     }
 
     internal static bool IsPickerOpen => instance != null && instance.pickerOpen;
-
+    
     internal static bool IsPlacementPreview => instance != null && instance.placing;
     internal static Vector2 GameplayScrollDelta() =>
         IsPickerOpen || IsPlacementPreview || (instance != null && instance.scrollCaptureFrame == Time.frameCount) ? Vector2.zero : Input.mouseScrollDelta;
@@ -1070,7 +1080,7 @@ internal sealed class GraffitiSystem : MonoBehaviour
         Rect((RectTransform)go.transform, position, size);
         var text = go.GetComponent<TextMeshProUGUI>();
         TMP_Text source = PlayerScript.player == null ? null : PlayerScript.player.ammoText;
-
+        
         if (source == null)
             foreach (var candidate in Resources.FindObjectsOfTypeAll<TMP_Text>())
                 if (candidate != null && candidate.font != null)
@@ -1078,22 +1088,22 @@ internal sealed class GraffitiSystem : MonoBehaviour
                     source = candidate;
                     break;
                 }
-
+        
         if (source != null)
         {
             text.font = source.font;
             text.fontSharedMaterial = source.fontSharedMaterial;
             text.color = source.color;
         }
-        else
+        else 
             text.font = TMP_Settings.defaultFontAsset;
-
+        
         text.text = value;
         text.fontSize = fontSize;
-
-        if (source == null)
+        
+        if (source == null) 
             text.color = Color.white;
-
+        
         text.raycastTarget = false;
         return text;
     }
@@ -1194,13 +1204,13 @@ internal sealed class GraffitiSystem : MonoBehaviour
         {
             if (gameObject != null)
                 UnityEngine.Object.Destroy(gameObject);
-
-            if (sprite != null)
+            
+            if (sprite != null) 
                 UnityEngine.Object.Destroy(sprite);
 
             if (material != null)
                 UnityEngine.Object.Destroy(material);
-
+            
             if (texture != null)
                 UnityEngine.Object.Destroy(texture);
         }
@@ -1208,3 +1218,10 @@ internal sealed class GraffitiSystem : MonoBehaviour
 }
 
 internal sealed class GraffitiMaterialMarker : MonoBehaviour { }
+
+/*
+    Она знает: мне хуёво, и селфхармит мой ангел
+    Мне нужна тысяча таких же, но куда я потратил?
+    И выбирай всё, что хочешь: у меня здесь супермаркет
+    Это последние розы на твоём шёлковом платье
+ */

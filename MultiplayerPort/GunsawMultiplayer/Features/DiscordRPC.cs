@@ -6,6 +6,9 @@ using HarmonyLib;
 using TMPro;
 using DiscordIPC;
 
+// Creates RPC toggle button in setting
+
+
 internal sealed class RPCManager : MonoBehaviour
 {
     public bool enable;
@@ -18,7 +21,7 @@ internal sealed class RPCManager : MonoBehaviour
     public static void CheckInstance()
     {
 #if HG_MOBILE
-        return;
+        return; // no Discord client / IPC pipe on Android
 #endif
         if (HeadlessLobbyService.IsHeadlessMode)
         {
@@ -40,7 +43,7 @@ internal sealed class RPCManager : MonoBehaviour
             return;
         }
 
-        instance = this;
+        instance = this; // Inverted, so its on by default
         enable = 0 == PlayerPrefs.GetInt("rpcdisable");
         UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
     }
@@ -100,6 +103,9 @@ internal sealed class RPCManager : MonoBehaviour
                 shouldResetJoinSecret = false;
             }
 
+            // It is supposed to be encrypted, wooah
+            // But uhh, we dont have privacy settings to begins with, lol
+            // Also, ipc 5005 we must provide different key
             if (MultiplayerSession.PvpEnabled)
                 RichPresence.Details = "PVP";
             else
@@ -112,7 +118,7 @@ internal sealed class RPCManager : MonoBehaviour
                 string.IsNullOrEmpty(PlayerScript.player.bodyScript.speciesName))
                 RichPresence.Details = "In main menu";
             else
-                RichPresence.Details = playerSpecie == "Unknown" ? "" : playerSpecie;
+                RichPresence.Details = playerSpecie == "Unknown" ? "" : playerSpecie; // mb utilize it on stats?
 
             RichPresence.SmallImage = playerSpecie == "Unknown" ? null : new PresencePair("https://raw.githubusercontent.com/Pan4ur/Gunsaw-Multiplayer-Mod/refs/heads/main/Assets/Heads/" + playerSpecie + ".png", playerSpecie);
         }
@@ -134,6 +140,7 @@ internal sealed class RPCManager : MonoBehaviour
     {
         if (HeadlessLobbyService.IsHeadlessMode) return;
 
+        // Refer to rushellxyz regarding app
         RichPresence.AppId = 1538837414515052575L;
         RichPresence.AutoRegister = true;
         RichPresence.OnJoin += OnJoin;
@@ -170,6 +177,7 @@ internal sealed class RPCManager : MonoBehaviour
 
     private void OnJoinRequest(IPCUser user)
     {
+        // What it does?
         Console.WriteLine($"OnJoinRequest - {user.Id}");
         if (MultiplayerSession.IsActive && MultiplayerSession.PlayerCount < MultiplayerSession.MaxPlayers)
             RichPresence.AcceptJoinRequest(user);

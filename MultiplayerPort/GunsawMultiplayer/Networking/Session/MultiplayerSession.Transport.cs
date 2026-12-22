@@ -212,6 +212,7 @@ internal static partial class MultiplayerSession
                 viaRelay = metadata == UdpDatagram.RelayMetadataOffset;
                 return packet;
             }
+
         }
         return default;
     }
@@ -578,6 +579,7 @@ internal static partial class MultiplayerSession
                         lock (statusLock)
                             if (client == socket) reliableChannel.MarkSent(packet.SequenceId, sentTimestamp);
                     Interlocked.Add(ref sentBytes, length);
+                 //   AddOutgoingTrafficBytes(packet.Policy.Traffic, length);
                     Interlocked.Increment(ref sentPackets);
                     if (!packet.Priority && fragmentCount > 1 && TryTakeInterleavedPacket(client, true, out var urgent))
                         SendPacketBlocking(client, cancellation, urgent);
@@ -605,6 +607,14 @@ internal static partial class MultiplayerSession
             return client == socket && (priority ? sendQueue.TryDequeuePriority(out packet) : sendQueue.TryDequeueState(out packet));
         }
     }
+
+  //  private static void AddOutgoingTrafficBytes(TrafficKind kind, int bytes)
+  //  {
+  //      if (kind == TrafficKind.Npc) Interlocked.Add(ref sentNpcBytes, bytes);
+  //      else if (kind == TrafficKind.World) Interlocked.Add(ref sentWorldBytes, bytes);
+  //      else if (kind == TrafficKind.Avatar) Interlocked.Add(ref sentAvatarBytes, bytes);
+  //      else Interlocked.Add(ref sentOtherBytes, bytes);
+  //  }
 
     private static bool HasUdpMagic(byte[] packet)
     {
@@ -645,10 +655,10 @@ internal static partial class MultiplayerSession
         cancellation?.Cancel();
         sendSignal.Set();
         current?.Close();
-
-        if (worker != null && worker != Thread.CurrentThread)
+        
+        if (worker != null && worker != Thread.CurrentThread) 
             worker.Join(1000);
-
+        
         current?.Dispose();
         cancellation?.Dispose();
     }

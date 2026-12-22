@@ -249,7 +249,7 @@ internal static partial class MultiplayerSession
                     TouchPeerLocked(senderId, null);
                     if (receivedSnapshotSequences.TryGetValue(senderId, out var previous) && sequence <= previous)
                         continue;
-
+                    
                     if (previous > 0 && sequence > previous + 1)
                         Interlocked.Add(ref lostSnapshotPackets, sequence - previous - 1);
                     else if (previous == 0 && sequence > 1)
@@ -1321,7 +1321,7 @@ internal static partial class MultiplayerSession
             }
             chunk.Append(escaped);
         }
-
+        
         if (chunk.Length > 0)
             yield return chunk.ToString();
     }
@@ -1753,50 +1753,50 @@ internal static partial class MultiplayerSession
             if (receiveSocket != socket) return;
             if (receivedCustomLevelTransferId == transferId && receivedCustomLevelComplete)
                 return;
-
+                
             if (receivedCustomLevelTransferId != 0 && transferId != receivedCustomLevelTransferId &&unchecked(transferId - receivedCustomLevelTransferId) < 0)
                 return;
-
+                
             if (receivedCustomLevelTransferId != transferId)
             {
                 receivedCustomLevelTransferId = transferId;
                 receivedCustomLevelComplete = false;
             }
-
+            
             if (customLevelTransfer == null || customLevelTransfer.TransferId != transferId ||
                 customLevelTransfer.TotalLength != totalLength || customLevelTransfer.Chunks.Length != chunkCount)
                 customLevelTransfer = new CustomLevelTransfer(transferId, totalLength, chunkCount);
-
+           
             if (customLevelTransfer.Chunks[chunkIndex] == null)
             {
                 customLevelTransfer.Chunks[chunkIndex] = packet.Data;
                 customLevelTransfer.Received++;
             }
-
+            
             if (customLevelTransfer.Received != customLevelTransfer.Chunks.Length)
                 return;
 
             var data = new byte[customLevelTransfer.TotalLength];
             var destination = 0;
-
+            
             foreach (var chunk in customLevelTransfer.Chunks)
             {
                 if (destination + chunk.Length > data.Length)
-                {
+                { 
                     customLevelTransfer = null;
                     return;
                 }
                 Buffer.BlockCopy(chunk, 0, data, destination, chunk.Length);
                 destination += chunk.Length;
             }
-
+            
             if (destination == data.Length)
             {
                 pendingCustomLevel = Encoding.UTF8.GetString(data);
                 pendingCustomLevelTransferId = transferId;
                 receivedCustomLevelComplete = true;
             }
-
+            
             customLevelTransfer = null;
         }
     }

@@ -19,7 +19,7 @@ internal readonly struct NpcGrabPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.NpcGrab;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

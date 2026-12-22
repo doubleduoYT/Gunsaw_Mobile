@@ -12,7 +12,7 @@ internal readonly struct ChatPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.Chat;
-
+    
     public DeliverySettings Settings => DeliverySettings.Lossless;
 
     public void Write(ref PacketWriter writer)

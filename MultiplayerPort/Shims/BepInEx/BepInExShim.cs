@@ -43,6 +43,8 @@ namespace BepInEx
         public DependencyFlags Flags { get; protected set; }
     }
 
+    /// <summary>Loaded plugin info. On mobile only the woven multiplayer mod exists, so lookups for
+    /// other PC plugins (compatibility checks) find nothing.</summary>
     public class PluginInfo
     {
         public BepInPlugin Metadata { get; internal set; }
@@ -50,6 +52,7 @@ namespace BepInEx
         public string Location { get; internal set; }
     }
 
+    /// <summary>Paths map onto Application.persistentDataPath on device.</summary>
     public static class Paths
     {
         private static string Root => Application.persistentDataPath;
@@ -68,6 +71,8 @@ namespace BepInEx
 
     public abstract class BaseUnityPlugin : MonoBehaviour
     {
+        // Unity forbids most engine calls (persistentDataPath, ...) in MonoBehaviour
+        // constructors, so everything is created on first use (from Awake onwards).
         private Configuration.ConfigFile config;
         private Logging.ManualLogSource logger;
         private BepInPlugin meta;
@@ -104,9 +109,9 @@ namespace BepInEx.Logging
         public ManualLogSource(string sourceName) { SourceName = sourceName; }
         public string SourceName { get; }
 
-        public void LogInfo(object data) { }
-        public void LogMessage(object data) { }
-        public void LogDebug(object data) { }
+        public void LogInfo(object data) => Debug.Log("[" + SourceName + "] " + data);
+        public void LogMessage(object data) => Debug.Log("[" + SourceName + "] " + data);
+        public void LogDebug(object data) => Debug.Log("[" + SourceName + "] " + data);
         public void LogWarning(object data) => Debug.LogWarning("[" + SourceName + "] " + data);
         public void LogError(object data) => Debug.LogError("[" + SourceName + "] " + data);
         public void LogFatal(object data) => Debug.LogError("[" + SourceName + "] FATAL " + data);
@@ -177,6 +182,7 @@ namespace BepInEx.Configuration
         }
     }
 
+    /// <summary>BepInEx-compatible .cfg file (same text format, so PC configs can be copied over).</summary>
     public class ConfigFile
     {
         private readonly Dictionary<string, ConfigEntryBase> entries = new Dictionary<string, ConfigEntryBase>();

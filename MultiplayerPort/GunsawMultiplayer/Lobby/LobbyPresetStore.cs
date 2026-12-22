@@ -136,4 +136,5 @@ internal static class LobbyPresetStore
     private static string DecodeLegacyField(string value) => Encoding.UTF8.GetString(Convert.FromBase64String(value));
 
     private static bool DecodeLegacyBool(string value) => bool.TryParse(DecodeLegacyField(value), out var result) && result;
+
 }

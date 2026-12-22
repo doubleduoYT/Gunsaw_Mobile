@@ -44,14 +44,14 @@ internal static class PaperNoteThumbnail
             using var inflater = new DeflateStream(input, CompressionMode.Decompress);
             var raw = new byte[Width * Height];
             var count = 0;
-
+            
             while (count < raw.Length)
             {
                 var read = inflater.Read(raw, count, raw.Length - count);
                 if (read == 0) break;
                 count += read;
             }
-
+            
             if ((count != raw.Length / 2 && count != raw.Length) || inflater.ReadByte() != -1)
                 return null;
 
@@ -61,7 +61,7 @@ internal static class PaperNoteThumbnail
                 a = (a + raw[i]) % 65521;
                 b = (b + a) % 65521;
             }
-
+            
             var end = bytes.Length - 4;
             var checksum = ((uint)bytes[end] << 24) | ((uint)bytes[end + 1] << 16) | ((uint)bytes[end + 2] << 8) | bytes[end + 3];
             if (((b << 16) | a) != checksum)

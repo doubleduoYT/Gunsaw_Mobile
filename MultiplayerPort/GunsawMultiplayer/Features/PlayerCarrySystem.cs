@@ -1,5 +1,11 @@
 using UnityEngine;
 
+/*
+    А, с нами молодая Astra, Astra 6.0
+    Она умеет юзать тулы, ебашит в консоль
+    Эта модель любит лимиты кушать под 0
+    Astra в codex — это боль, а-а-а, а-а
+*/
 internal static class PlayerCarrySystem
 {
     internal const float Range = 2.4f;
@@ -186,7 +192,7 @@ internal static class PlayerCarrySystem
 
     internal static bool SetRemoteArmsRotation(BodyScript body, Quaternion rotation) =>
         pairs.Any(pair => pair.SetRemoteArmsRotation(body, rotation));
-
+    
     private static ushort FindCarryTarget(BodyScript local)
     {
         if (local.inVehicle || PropHuntSystem.IsProp(local)) return 0;
@@ -197,7 +203,7 @@ internal static class PlayerCarrySystem
         {
             if (remote.Value == null)
                 continue;
-
+            
             var body = remote.Value.remoteBody;
             if (PairForPeer(remote.Key) != null || body == null || !body.isAlive || body.inVehicle || PropHuntSystem.IsProp(body) || Vector2.Distance(local.transform.position, body.transform.position) > Range) continue;
             if (PointerOverBody(body, point)) return remote.Key;

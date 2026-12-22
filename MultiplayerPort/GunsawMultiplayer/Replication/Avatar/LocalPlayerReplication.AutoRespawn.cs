@@ -22,33 +22,33 @@ internal sealed partial class LocalPlayerReplication
             RespawnLocalPlayer(player, body);
             return;
         }
-
+        
         if (cancelledAutoRespawnBody == body)
         {
             respawnAt = -1f;
             return;
         }
-
+        
         var epoch = MultiplayerSession.CurrentSceneEpoch;
         if (!LogicTickService.IsLoadedMapEpoch(epoch, body.gameObject.scene.handle))
             return;
-
+        
         if (LogicTickService.CanSimulate)
         {
             var position = (Vector2)ResolveRespawnPosition(body);
             if (LogicTickService.AdjustAutomaticRespawn(MultiplayerSession.LocalPeerId, body, ref position))
                 RespawnLocalPlayer(player, body, position);
-            else
+            else 
                 CancelAutomaticRespawn(body);
             return;
         }
-
+        
         if (pendingAutoRespawn == null || pendingAutoRespawn.Body != body || pendingAutoRespawn.Request.Epoch != epoch || pendingAutoRespawn.Request.Session != MultiplayerSession.LocalSessionSequence)
         {
             var position = ResolveRespawnPosition(body);
             pendingAutoRespawn = new PendingAutoRespawn(body, new AutoRespawnPacket(epoch, MultiplayerSession.LocalSessionSequence, Interlocked.Increment(ref nextAutomaticRespawnRequest), AutoRespawnDecision.Request, position.x, position.y));
         }
-
+        
         var pending = pendingAutoRespawn;
         if (pending.Reply is AutoRespawnPacket reply)
         {
@@ -59,14 +59,14 @@ internal sealed partial class LocalPlayerReplication
                 CancelAutomaticRespawn(body);
             return;
         }
-
+        
         var now = Time.unscaledTime;
         if (now >= pending.Deadline)
         {
             CancelAutomaticRespawn(body);
             return;
         }
-
+        
         if (now < pending.RetryAt) return;
         pending.RetryAt = now + 0.6f;
         try { MultiplayerSession.Send(pending.Request, MultiplayerSession.HostPeerId); }

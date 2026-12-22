@@ -19,6 +19,8 @@ internal static class LevelNames
         { "actualLevel2", "Box Check" },
         { "beautyLevel", "Belt Dropdown" },
         { "campaign3", "Box Check" },
+        // Green skies is the only level with second word starting from small letter
+        // You will never unsee this
         { "campaign4", "Green skies" },
         { "campaign5", "Zigzag" },
         { "campaign6", "Downdrops" },
@@ -34,12 +36,14 @@ internal static class LevelNames
         { "LevelSelect", "Chooses level" },
         { "LevelEditor", "Level editor" },
         { "LevelLoader", "Custom level" },
+        // Two secret levels, yep theres secret levels
+        // try them with unity explorer
         { "level1", "Secret level" },
         { "level2", "Secret level" }
     };
 
     internal static string Resolve(string scene) => levels.TryGetValue(scene, out var level) ? level : scene;
-
+    
     internal static string ResolveCustom(string levelCode, string fallback = "Custom level")
     {
         if (string.IsNullOrEmpty(levelCode)) return fallback;
@@ -58,13 +62,13 @@ internal static class LevelNames
             }
             if (hashesToName != null)
                 return hashesToName.TryGetValue(lastHash, out var name) ? name : fallback;
-
+            
             if (!downloading && DateTime.UtcNow >= retryAfter)
             {
                 downloading = true;
                 ThreadPool.QueueUserWorkItem(_ => Load());
             }
-
+            
             return fallback;
         }
     }

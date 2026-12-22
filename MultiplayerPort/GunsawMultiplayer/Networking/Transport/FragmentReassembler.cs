@@ -19,7 +19,7 @@ internal sealed class FragmentReassembler
         packet = default;
         if (senderId == 0 || datagram == null || metadataOffset < 0 || metadataOffset > datagram.Length - UdpDatagram.FragmentHeaderSize)
             return false;
-
+        
         var messageId = BitConverter.ToInt32(datagram, metadataOffset);
         var index = BitConverter.ToUInt16(datagram, metadataOffset + 4);
         var count = BitConverter.ToUInt16(datagram, metadataOffset + 6);
@@ -51,7 +51,7 @@ internal sealed class FragmentReassembler
                 transfers.Add(key, transfer);
                 bufferedBytes += totalLength;
             }
-
+            
             if (!transfer.Received[index])
             {
                 Buffer.BlockCopy(datagram, payloadOffset, transfer.Data, index * UdpDatagram.FragmentPayload, length);
@@ -59,10 +59,10 @@ internal sealed class FragmentReassembler
                 transfer.Count++;
                 transfer.Updated = now;
             }
-
+            
             if (transfer.Count != count) return
                 false;
-
+            
             packet = new ArraySegment<byte>(transfer.Data);
             Remove(key);
             return true;
@@ -94,7 +94,7 @@ internal sealed class FragmentReassembler
                 if (expired == null) expired = new List<(ushort SenderId, int SessionSequence, int MessageId)>();
                 expired.Add(pair.Key);
             }
-
+        
         if (expired != null)
             foreach (var key in expired) Remove(key);
     }

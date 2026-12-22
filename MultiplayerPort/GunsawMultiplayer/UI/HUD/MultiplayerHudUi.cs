@@ -50,7 +50,7 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
             Create();
             if (root == null) return;
         }
-
+        
         if (!root.activeSelf) root.SetActive(true);
         UpdateStationTimers();
         if (!MultiplayerSession.IsInLobby && !plaza)
@@ -74,6 +74,8 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
         SetActive(playersPanel, !hud.ChatOpen && !Controls.IsTextInputSelected && HGInput.GetKey(Controls.keys[Controls.SEE_PLAYER]));
         SetActive(chatPanel, true);
         chatOpenBackground.raycastTarget = hud.ChatOpen;
+       // hostText.text = "HOSTING  " + MultiplayerSession.PlayerCount + "/" + MultiplayerSession.MaxPlayers + " PLAYERS";
+       // hostText.gameObject.SetActive(null == PlayerScript.player || PlayerScript.player.canvasVisible);
         if (playersPanel.activeSelf)
         {
             if (plaza) UpdatePlazaPlayers();
@@ -104,7 +106,7 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
                 activationText.gameObject.SetActive(true);
             }
         }
-
+        
         if (plaza) SetActive(finalLeaderboardPanel, false);
         else UpdateFinalLeaderboard();
         statsText.gameObject.SetActive(hud.NetworkStatsVisible && !string.IsNullOrEmpty(hud.NetworkStatsText));
@@ -119,14 +121,14 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
         input.gameObject.SetActive(hud.ChatOpen);
         chatHint.gameObject.SetActive(GunsawMultiplayerPlugin.Instance.firstBoot && !hud.ChatOpen && SceneManager.GetActiveScene().name != "LevelSelect" && (null == PlayerScript.player || PlayerScript.player.canvasVisible));
         commandHints.gameObject.SetActive(hud.ChatOpen);
-
-        if (!hud.ChatOpen)
+      
+        if (!hud.ChatOpen) 
 #if HG_MOBILE
             chatHint.text = GunsawLocalizationRuntime.IsKorean ? "채팅 버튼을 눌러 채팅을 열어요" : "Tap CHAT to open the chat";
 #else
             chatHint.text = "Press " + Controls.keys[Controls.OPEN_CHAT] + " to open the chat";
 #endif
-
+        
         if (hud.ChatOpen)
         {
             if (plaza)
@@ -137,9 +139,9 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
                 commandHints.text = string.Join("    ", hud.ChatSuggestions);
             else
                 commandHints.text = "Type / for commands or @ to mention a player";
-
+            
 #if HG_MOBILE
-
+            // phone: the panel opens without the keyboard; tapping the field brings it up
 #else
             if (!input.isFocused) input.ActivateInputField();
 #endif
@@ -209,6 +211,7 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
 
         hostPanel = Panel(root.transform, Vector2.zero, new Vector2(480f, 66f));
         ScreenAnchor(hostPanel.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-20f, -20f));
+     //   hostText = Text(hostPanel.transform, "", Vector2.zero, new Vector2(450f, 48f), 21, TextAlignmentOptions.Center);
 
         playersPanel = Panel(root.transform, Vector2.zero, new Vector2(1080f, 320f));
         playersPanel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.5f);
@@ -216,7 +219,8 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
         ScreenAnchor(playersPanel.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f));
         playersText = Text(playersPanel.transform, "", Vector2.zero, new Vector2(1040f, 290f), 18, TextAlignmentOptions.TopLeft);
 #if HG_MOBILE
-
+        // phone: the list is display-only and sits below the touch button bar, so the PLAYERS
+        // button (and the rest of the bar) stays tappable while the list is shown
         playersText.raycastTarget = false;
         ScreenAnchor(playersPanel.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -92f));
 #endif
@@ -334,7 +338,7 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
         return NetworkAvatarManager.replicas.TryGetValue(LocalPlayerReplication.Instance.spectatorPeerId, out replica) && replica != null
             ? "SPECTATING " + replica.remoteName : "NO ALIVE PLAYERS";
     }
-
+    
     private void UpdateStatusPrompts()
     {
         var countdown = RespawnCountdownText();
@@ -344,7 +348,7 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
         activationText.gameObject.SetActive((WorldReplication.Instance != null && WorldReplication.Instance.HasActivationPrompt) ||
             !string.IsNullOrEmpty(PlayerCarrySystem.Prompt));
     }
-
+    
     internal static string RespawnCountdownText()
     {
         var player = PlayerScript.player;
@@ -381,6 +385,7 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
         SetPlayersText(grouped);
     }
 
+    // HG Plaza player list: same panel and style as the MP scoreboard, with the plaza roster
     private void UpdatePlazaPlayers()
     {
 #if HG_MOBILE
@@ -645,11 +650,11 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
                 stale.Add(pair.Key);
                 continue;
             }
-
+            
             if (NetworkAvatarManager.IsRemoteAvatarBody(pair.Key) && !BlackoutRule.IsVisibleInHeadlamp(pair.Key))
             {
-                pair.Value.gameObject.SetActive(false);
-                continue;
+                pair.Value.gameObject.SetActive(false); 
+                continue; 
             }
 
             var position = pair.Key.inVehicle ? pair.Key.transform.position : (Vector3)pair.Key.rb.position;
@@ -822,11 +827,11 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
                 if (renderer != null && renderer.sprite != null) { main = renderer; break; }
         }
         if (main == null || main.sprite == null) return;
-
+      
         var headWidth = main.sprite.bounds.size.x;
         if (main.sprite.rect.width == 18f && main.sprite.pixelsPerUnit == 28f)
             headWidth = Mathf.Max(1f, headWidth);
-
+       
         var pixelsPerUnit = width / Mathf.Max(0.01f, headWidth);
         var count = 0;
         foreach (var renderer in renderers)
@@ -967,13 +972,13 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
     private static float MessageAlpha(float age, float lifetime)
     {
         float fade = 0.35f;
-
+        
         if (age < fade)
             return Mathf.Clamp01(age / fade);
-
-        if (age > lifetime - fade)
+        
+        if (age > lifetime - fade) 
             return Mathf.Clamp01((lifetime - age) / fade);
-
+        
         return 1f;
     }
 
@@ -1052,7 +1057,7 @@ internal sealed class MultiplayerHudUi : MonoBehaviour
                 break;
             }
         }
-
+        
         if (source == null) return null;
 
         try

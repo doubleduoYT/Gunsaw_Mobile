@@ -8,7 +8,7 @@ internal static class NetworkAvatarUtilities
     private static readonly Dictionary<string, Sprite> spriteCache = new();
     private static readonly Dictionary<Sprite, string> spriteIdCache = new();
     private static readonly Dictionary<Texture2D, string> textureSignatureCache = new();
-
+    
     internal static LineRenderer AddFallbackTracer(GameObject visual)
     {
         var line = visual.AddComponent<LineRenderer>();
@@ -21,14 +21,14 @@ internal static class NetworkAvatarUtilities
         if (fallbackTracerMaterial == null)
         {
             var shader = Shader.Find("Sprites/Default");
-            if (shader != null)
+            if (shader != null) 
                 fallbackTracerMaterial = new Material(shader);
         }
         if (fallbackTracerMaterial != null) line.sharedMaterial = fallbackTracerMaterial;
         line.sortingOrder = 100;
         return line;
     }
-
+    
     internal static void HideChildrenOfDisabledHeadAccessories(Transform root)
     {
         if (root == null) return;
@@ -264,7 +264,7 @@ internal static class NetworkAvatarUtilities
     internal static PlayerSnapshotLineState CreateWeaponLaserState(LineRenderer line)
     {
         var visible = line != null && line.enabled && line.gameObject.activeInHierarchy && line.positionCount > 0;
-        if (!visible)
+        if (!visible) 
             return new PlayerSnapshotLineState(false, false, default, default, 0f, 0f, []);
 
         var count = Mathf.Min(line.positionCount, 16);
@@ -537,7 +537,7 @@ internal static class NetworkAvatarUtilities
             if (sprite != null && NetworkWireId.FromString(SpriteId(sprite)) == spriteId) return sprite;
         return null;
     }
-
+    
     internal sealed class VisualLayout
     {
         internal Transform Root;
@@ -592,7 +592,7 @@ internal static class NetworkAvatarUtilities
         internal float StartedAt;
         internal bool Active;
     }
-
+    
     internal sealed class PlayerVisualState
     {
         internal readonly RendererVisualState[] Renderers;

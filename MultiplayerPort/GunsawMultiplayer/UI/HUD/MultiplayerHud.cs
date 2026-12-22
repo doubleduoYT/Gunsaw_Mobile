@@ -56,6 +56,8 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
 
     internal static bool IsTyping { get; private set; }
 
+    /// <summary>HG Plaza (Casualties: Unknown shared plaza, outside any MP lobby): the same chat
+    /// and player list UI, carried over the HG server instead of the MP session.</summary>
     internal static bool InPlazaChat
     {
         get
@@ -224,7 +226,7 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
         }
         if (!chatOpen) return;
         if (GetChatKeyDown(Controls.keys[Controls.CLOSE_CHAT]))
-        {
+        { // Lets hope that bind is not typable
             CloseChat();
             return;
         }
@@ -302,18 +304,18 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
         var player = PlayerScript.player;
         if (!MultiplayerSession.IsInLobby || player != slowmoHudPlayer)
             RestoreSlowmoHud();
-
+            
         if (!MultiplayerSession.IsInLobby || player == null)
             return;
-
+            
         slowmoHudPlayer = player;
-
+        
         if (player.slowmoBarImage != null && player.slowmoBarImage.transform.parent != null)
             HideSlowmoHudObject(player.slowmoBarImage.transform.parent.gameObject);
-
+            
         if (player.powerImage != null)
             HideSlowmoHudObject(player.powerImage.gameObject);
-
+            
         if (player.powerBackImage != null)
             HideSlowmoHudObject(player.powerBackImage.gameObject);
     }
@@ -322,17 +324,17 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
     {
         if (!slowmoHudObjects.ContainsKey(target))
             slowmoHudObjects.Add(target, target.activeSelf);
-
-        if (target.activeSelf)
+            
+        if (target.activeSelf) 
             target.SetActive(false);
     }
 
     private void RestoreSlowmoHud()
     {
         foreach (var entry in slowmoHudObjects)
-            if (entry.Key != null)
+            if (entry.Key != null) 
                 entry.Key.SetActive(entry.Value);
-
+                
         slowmoHudObjects.Clear();
         slowmoHudPlayer = null;
     }
@@ -636,6 +638,11 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
         spriteAsset.material = new Material(Shader.Find("TextMeshPro/Sprite")) { mainTexture = atlas };
         spriteAsset.spriteSheet = atlas;
 
+        // Set version string to make TMP_SpriteAsset shut up.
+        // If you don't do this, you get a useless debug message from TMP_SpriteAsset.UpgradeSpriteAsset()
+        // Not only does that method not 'upgrade' anything, as there are no glyphs in the asset right now,
+        // but it will also later throw an exception since spriteInfoList is null.
+        // Intentionally using reflection here so that we don't need to publicize the entire TextMeshPro assembly
         AccessTools.Field(typeof(TMP_SpriteAsset), "m_Version").SetValue(spriteAsset, "1.1.0");
 
         const int glyphSize = 64;
@@ -688,6 +695,8 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
 #if HG_MOBILE
         if (InPlazaChat)
         {
+            // Plaza chat goes to everyone on the HG server (CU players too); the line shows once
+            // the link queues it, so it is not added here
             if (!string.IsNullOrEmpty(message) && !HGPlazaLink.SendChat(message))
                 AddSystemMessage(GunsawLocalizationRuntime.IsKorean ? "광장 서버에 아직 연결되지 않았어요" : "Not connected to the Plaza yet");
             CloseChat();
@@ -703,7 +712,7 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
             }
             if (message.StartsWith(">", StringComparison.Ordinal))
                 message = "<color=#789922>" + message + "</color>";
-
+                
             AddMessage(localName, message, true, MultiplayerSession.LocalPeerId);
             ChatPacket packet;
             if (MultiplayerSession.IsConnected && ChatService.TryCreate(message, false, out packet)) MultiplayerSession.Send(packet);
@@ -712,6 +721,8 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
     }
 
 #if HG_MOBILE
+    /// <summary>Touch CHAT button: open the chat panel from anywhere in a lobby (MP menu, editor,
+    /// lobby window open). The keyboard only appears once the text field is tapped.</summary>
     internal void OpenChatFromTouch()
     {
         if (chatOpen || !(MultiplayerSession.IsInLobby || InPlazaChat)) return;
@@ -760,7 +771,7 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
             if (separator < 0)
             {
                 foreach (var command in ChatCommandSystem.CommandNames)
-                    if (command.StartsWith(input, StringComparison.OrdinalIgnoreCase))
+                    if (command.StartsWith(input, StringComparison.OrdinalIgnoreCase)) 
                         chatSuggestions.Add(command);
                 return;
             }
@@ -776,7 +787,7 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
                 }
                 return;
             }
-
+            
             if (!string.Equals(commandName, "/tp", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(commandName, "/ban", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(commandName, "/kick", StringComparison.OrdinalIgnoreCase))
@@ -793,13 +804,13 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
         {
             var namePrefix = input.Substring(mentionPosition + 1);
             chatAutocompletePosition = mentionPosition;
-
+            
             foreach (var peerId in MultiplayerSession.PeerIds())
                 AddPlayerSuggestion(SanitizeName(MultiplayerSession.PlayerName(peerId)), "@", namePrefix);
-
+           
             AddPlayerSuggestion(localName, "@", namePrefix);
-
-            if (chatSuggestions.Count > 0)
+           
+            if (chatSuggestions.Count > 0) 
                 return;
         }
 
@@ -841,7 +852,7 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
         if (chatSuggestions.Count == 0) return;
         var chatInput = ChatInput.Substring(0, chatAutocompletePosition);
         chatInput += chatSuggestions[0];
-        if (chatSuggestions[0].StartsWith("@", StringComparison.Ordinal) || string.Equals(chatInput, "/tp", StringComparison.OrdinalIgnoreCase) || string.Equals(chatInput, "/ban", StringComparison.OrdinalIgnoreCase))
+        if (chatSuggestions[0].StartsWith("@", StringComparison.Ordinal) || string.Equals(chatInput, "/tp", StringComparison.OrdinalIgnoreCase) || string.Equals(chatInput, "/ban", StringComparison.OrdinalIgnoreCase)) 
             chatInput += " ";
         ChatInput = chatInput;
         SetChatCaretPosition(ChatInput.Length);
@@ -862,14 +873,14 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
         entry.DisplayMessage = ChatLinks.Format(entry.Message, localName, MultiplayerSession.PeerIds()
                                         .Select(peerId => SanitizeName(MultiplayerSession.PlayerName(peerId))));
         history.Add(entry);
-
-        while (history.Count > 80)
+        
+        while (history.Count > 80) 
             history.RemoveAt(0);
-
-        var shouldSend = entry.Sender.IndexOf("SYSTEM", StringComparison.OrdinalIgnoreCase) < 0 ||
+        
+        var shouldSend = entry.Sender.IndexOf("SYSTEM", StringComparison.OrdinalIgnoreCase) < 0 || 
                          entry.Message.IndexOf("joined", StringComparison.OrdinalIgnoreCase) >= 0 ||
                          entry.Message.IndexOf("left", StringComparison.OrdinalIgnoreCase) >= 0;
-
+        
         if (!local && shouldSend)
             PlayChatMessageSound();
     }
@@ -945,7 +956,7 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
             {
                 int matchIndex = stack.LastIndexOf(tagName);
                 if (matchIndex == -1)
-                    continue;
+                    continue; // We found a stray closing tag, just drop it
 
                 for (int i = stack.Count - 1; i > matchIndex; i--)
                     sb.Append(GetClosingTag(stack[i]));
@@ -981,4 +992,7 @@ internal sealed partial class MultiplayerHud : MonoBehaviour
         internal float CreatedAt;
         internal string Clock;
     }
+
+    // Prevents game ui from reading anything when chat is open
+
 }

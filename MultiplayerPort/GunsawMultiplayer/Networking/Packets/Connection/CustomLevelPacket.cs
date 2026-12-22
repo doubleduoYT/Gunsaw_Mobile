@@ -16,7 +16,7 @@ internal readonly struct CustomLevelPacket : IGamePacket
     }
 
     public PacketType Type => PacketType.CustomLevel;
-
+    
     public DeliverySettings Settings => new(true, false, false);
 
     public void Write(ref PacketWriter writer)

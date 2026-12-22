@@ -56,9 +56,9 @@ internal sealed class AmmoBoxRuntime : StationRuntime
             return;
 
         body.ammoAmount ??= [];
-        while (body.ammoAmount.Count <= ammoType)
+        while (body.ammoAmount.Count <= ammoType) 
             body.ammoAmount.Add(0);
-
+        
         body.ammoAmount[ammoType] = (int)Math.Min(int.MaxValue, (long)body.ammoAmount[ammoType] + amount);
         PlayerScript.player.BodyAmmoChanged();
     }

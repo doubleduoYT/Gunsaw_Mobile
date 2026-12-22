@@ -16,7 +16,7 @@ internal static class UnlockContentPatch
         var progress = 17;
         if (MissionSelect.main != null && MissionSelect.main.missions != null)
             foreach (var mission in MissionSelect.main.missions)
-                if (mission != null)
+                if (mission != null) 
                     progress = Mathf.Max(progress, mission.progressReq);
 
         PlayerPrefs.SetInt("progress", progress);
